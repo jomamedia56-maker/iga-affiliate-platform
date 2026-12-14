@@ -51,7 +51,9 @@ export default function AdminWebsiteSettingsPage() {
       <div style={{
         minHeight: '100vh',
         display: 'grid',
-        placeItems: 'center'
+        placeItems: 'center',
+        color: '#0B203B',
+        fontFamily: 'Manrope, sans-serif'
       }}>
         Verifying administrator access...
       </div>
@@ -64,7 +66,11 @@ export default function AdminWebsiteSettingsPage() {
 
   if (state === 'error') {
     return (
-      <div style={{ padding: 30 }}>
+      <div style={{
+        padding: 25,
+        color: '#991B1B',
+        fontFamily: 'Manrope, sans-serif'
+      }}>
         Unable to verify administrator permissions.
         Please sign in again.
       </div>
@@ -72,60 +78,91 @@ export default function AdminWebsiteSettingsPage() {
   }
 
   return (
-    <main style={{
-      minHeight: '100vh',
-      background: '#f3f5f9',
-      padding: '22px 4%',
-      fontFamily: 'Manrope, sans-serif'
-    }}>
-      <header style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: 15,
-        flexWrap: 'wrap',
-        marginBottom: 22
-      }}>
+    <main className="iga-website-management-page">
+      <style>{`
+        .iga-website-management-page {
+          min-height: 100vh;
+          width: 100%;
+          max-width: 100%;
+          overflow-x: clip;
+          background: #F3F5F9;
+          padding: 24px 4%;
+          font-family: Manrope, sans-serif;
+        }
+
+        .iga-management-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 15px;
+          flex-wrap: wrap;
+          margin-bottom: 20px;
+        }
+
+        .iga-management-back {
+          text-decoration: none;
+          background: #0B203B;
+          color: #fff;
+          padding: 12px 15px;
+          border-radius: 9px;
+          font-size: 12px;
+          font-weight: 850;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+        }
+
+        @media(max-width: 600px) {
+          .iga-website-management-page {
+            padding: 15px 11px;
+          }
+
+          .iga-management-header {
+            align-items: stretch;
+            flex-direction: column;
+          }
+
+          .iga-management-header h1 {
+            font-size: 21px !important;
+          }
+
+          .iga-management-back {
+            width: 100%;
+          }
+        }
+      `}</style>
+
+      <header className="iga-management-header">
         <div>
           <div style={{
             color: '#F36A2B',
-            fontWeight: 900,
-            fontSize: 11
+            fontWeight: 950,
+            fontSize: 10,
+            letterSpacing: 1.5
           }}>
             IGASHIP AFFILIATE
           </div>
 
           <h1 style={{
             color: '#0B203B',
-            margin: '6px 0',
-            fontSize: 25
+            margin: '7px 0',
+            fontSize: 25,
+            fontWeight: 950
           }}>
             Website Management
           </h1>
 
           <p style={{
-            color: '#64748b',
-            fontSize: 12
+            color: '#64748B',
+            fontSize: 12,
+            margin: 0
           }}>
             Central control for your website.
           </p>
         </div>
 
-        <Link
-          to="/admin"
-          style={{
-            textDecoration: 'none',
-            background: '#0B203B',
-            color: '#fff',
-            padding: '12px 15px',
-            borderRadius: 9,
-            fontSize: 12,
-            fontWeight: 800,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8
-          }}
-        >
+        <Link to="/admin" className="iga-management-back">
           <ArrowLeft size={15} />
           Back to Admin Dashboard
         </Link>
@@ -135,11 +172,11 @@ export default function AdminWebsiteSettingsPage() {
         display: 'flex',
         gap: 8,
         alignItems: 'center',
-        color: '#64748b',
+        color: '#64748B',
         fontSize: 11,
-        marginBottom: 16
+        marginBottom: 17
       }}>
-        <ShieldCheck size={15} color="#15803d" />
+        <ShieldCheck size={16} color="#15803D" />
         Administrator access verified
       </div>
 
