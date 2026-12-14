@@ -48,6 +48,7 @@ import {
 } from './AccountPages.jsx'
 
 import AdminDashboard from './AdminPages.jsx'
+import AdminWebsiteSettingsPage from './AdminWebsiteSettingsPage.jsx'
 import { supabase } from './supabase.js'
 
 const LOGO = 'https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg'
@@ -1333,6 +1334,12 @@ function AnimatedRoutes() {
             element={<AdminDashboard />}
           />
 
+          {/* ADMIN WEBSITE MANAGEMENT */}
+          <Route
+            path="/admin/website-settings"
+            element={<AdminWebsiteSettingsPage />}
+          />
+
           {/* AFFILIATE REFERRAL TRACKING */}
           <Route
             path="/r/:affiliateCode"
@@ -1360,7 +1367,8 @@ export default function App() {
     '/reset-password',
     '/dashboard',
     '/admin-login',
-    '/admin'
+    '/admin',
+    '/admin/website-settings'
   ].includes(location.pathname) ||
     location.pathname.startsWith('/r/')
 
@@ -1376,4 +1384,4 @@ export default function App() {
       {!isAccountPage && <Footer />}
     </>
   )
-                    }
+}
