@@ -1314,3 +1314,94 @@ main {
     transition-duration: .01ms !important;
   }
 }
+
+/* NAVIGATION FIX — MOBILE AND DESKTOP */
+
+.nav-links > div {
+  display: flex;
+  align-items: center;
+}
+
+.nav-links > div > a:not(.button) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 0;
+  color: #536073;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color .25s ease;
+}
+
+.nav-links > div > a:not(.button)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--orange);
+  transition: width .3s ease;
+}
+
+.nav-links > div > a:not(.button):hover,
+.nav-links > div > a:not(.button).active {
+  color: var(--orange);
+}
+
+.nav-links > div > a:not(.button):hover::after,
+.nav-links > div > a:not(.button).active::after {
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .nav-links {
+    max-height: calc(100svh - 74px);
+    overflow-y: auto;
+    padding: 14px 22px 24px;
+    gap: 0;
+  }
+
+  .nav-links > div:not(.mobile-actions) {
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-links > div > a:not(.button) {
+    width: 100%;
+    padding: 13px 0;
+    font-size: 14px;
+  }
+
+  .nav-links > div > a:not(.button)::after {
+    display: none;
+  }
+
+  .mobile-actions {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .mobile-actions .button {
+    width: 100%;
+    min-height: 50px;
+  }
+
+  .mobile-actions .nav-login {
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .hero {
+    height: auto;
+    min-height: 690px;
+    padding: 65px 0 90px;
+  }
+
+  .hero-content {
+    padding-top: 0;
+  }
+}
