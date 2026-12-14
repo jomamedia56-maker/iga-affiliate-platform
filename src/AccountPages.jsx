@@ -1,33 +1,40 @@
-
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { supabase } from './supabase.js'
 import {
   ArrowRight, ArrowUpRight, Eye, EyeOff, LockKeyhole,
   Mail, User, Phone, Copy, Check, Wallet, MousePointerClick,
   Users, TrendingUp, Clock3, LogOut, ExternalLink,
-  ShieldCheck, CreditCard
+  ShieldCheck, CreditCard, Menu, X, LayoutDashboard,
+  ChartNoAxesCombined, CircleDollarSign, Settings,
+  HelpCircle, Bell, ChevronRight, Building2, Activity,
+  RefreshCw, Sparkles
 } from 'lucide-react'
+
+const LOGO = 'https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg'
+
+/* SHARED ACCOUNT LAYOUT */
 
 function AccountShell({ children, eyebrow, title, description }) {
   return (
     <main className="account-page">
       <div className="account-background" />
+      <div className="account-watermark">
+        <img src={LOGO} alt="" />
+      </div>
+
       <motion.div
         className="account-card"
-        initial={{ opacity: 0, y: 35, scale: .97 }}
+        initial={{ opacity: 0, y: 35, scale: .96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: .65, ease: [.22, 1, .36, 1] }}
       >
         <Link to="/" className="account-brand">
-          <img
-            src="https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg"
-            alt="IGA logo"
-          />
+          <img src={LOGO} alt="IGA logo" />
           <span>
             <strong>IGA AFFILIATE</strong>
-            <small>SHIP REPAIR YARD</small>
+            <small>SHIPBUILDING & REPAIR YARD</small>
           </span>
         </Link>
 
@@ -48,15 +55,7 @@ function AccountShell({ children, eyebrow, title, description }) {
   )
 }
 
-function Field({
-  label,
-  type = 'text',
-  placeholder,
-  value,
-  onChange,
-  icon: Icon,
-  required = true
-}) {
+function Field({ label, type = 'text', placeholder, value, onChange, icon: Icon, required = true }) {
   return (
     <label className="account-field">
       <span>{label}</span>
@@ -68,13 +67,7 @@ function Field({
           value={value}
           onChange={onChange}
           required={required}
-          autoComplete={
-            type === 'email'
-              ? 'email'
-              : type === 'tel'
-                ? 'tel'
-                : 'name'
-          }
+          autoComplete={type === 'email' ? 'email' : type === 'tel' ? 'tel' : 'name'}
         />
       </div>
     </label>
@@ -123,35 +116,21 @@ export function AffiliateLogin() {
   useEffect(() => {
     let mounted = true
 
-    async function checkConfirmation() {
+    async function checkSession() {
       const { data } = await supabase.auth.getSession()
-
       if (!mounted) return
 
-      const user = data?.session?.user
-
-      if (user?.email_confirmed_at) {
+      if (data?.session?.user?.email_confirmed_at) {
         setConfirmed(true)
-        setNotice(
-          'Your email has been confirmed successfully. You can now proceed to sign in.'
-        )
       }
     }
 
-    checkConfirmation()
+    checkSession()
 
-    const {
-      data: { subscription }
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (
-        mounted &&
-        session?.user?.email_confirmed_at &&
-        (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')
-      ) {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (mounted && session?.user?.email_confirmed_at &&
+        (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
         setConfirmed(true)
-        setNotice(
-          'Your email has been confirmed successfully. You can now proceed to sign in.'
-        )
       }
     })
 
@@ -171,14 +150,10 @@ export function AffiliateLogin() {
         email: email.trim().toLowerCase(),
         password
       })
-
       if (error) throw error
-
       window.location.href = '/dashboard'
     } catch (error) {
-      setNotice(
-        error.message || 'Unable to sign in. Please try again.'
-      )
+      setNotice(error.message || 'Unable to sign in. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -187,54 +162,36 @@ export function AffiliateLogin() {
   return (
     <AccountShell
       eyebrow="AFFILIATE ACCOUNT"
-      title="Welcome back."
+      title={<>Welcome <span className="account-title-accent">back.</span></>}
       description="Sign in to access your affiliate account and performance records."
     >
       {confirmed && (
-        <div className="account-notice" style={{ color: '#16834A' }}>
-          <strong>Email confirmed successfully!</strong>
-          <p>Your email address is verified. Please proceed to sign in below.</p>
+        <div className="account-notice account-success">
+          Your email has been confirmed. You can now sign in.
         </div>
       )}
 
       <form className="account-form" onSubmit={submit}>
-        <Field
-          label="Email address"
-          type="email"
-          placeholder="Enter your email address"
-          icon={Mail}
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-        />
+        <Field label="Email address" type="email"
+          placeholder="Enter your email address" icon={Mail}
+          value={email} onChange={e => setEmail(e.target.value)} />
 
-        <PasswordField
-          label="Password"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-        />
+        <PasswordField label="Password" value={password}
+          onChange={e => setPassword(e.target.value)} />
 
         <div className="account-form-options">
           <label className="remember-option">
-            <input type="checkbox" />
-            Remember me
+            <input type="checkbox" /> Remember me
           </label>
           <Link to="/forgot-password">Forgot password?</Link>
         </div>
 
-        <button
-          className="account-submit"
-          type="submit"
-          disabled={loading}
-        >
+        <button className="account-submit" type="submit" disabled={loading}>
           {loading ? 'Signing in...' : 'Sign In'}
           {!loading && <ArrowRight size={18} />}
         </button>
 
-        {notice && !confirmed && (
-          <p className="account-notice" role="status">
-            {notice}
-          </p>
-        )}
+        {notice && <p className="account-notice" role="status">{notice}</p>}
       </form>
 
       <div className="account-switch">
@@ -261,17 +218,12 @@ export function AffiliateForgotPassword() {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(
         email.trim().toLowerCase(),
-        {
-          redirectTo: `${window.location.origin}/reset-password`
-        }
+        { redirectTo: `${window.location.origin}/reset-password` }
       )
-
       if (error) throw error
 
       setSuccess(true)
-      setNotice(
-        'If an account exists for this email, a password reset link has been sent. Please check your inbox.'
-      )
+      setNotice('If an account exists for this email, a password reset link has been sent. Please check your inbox.')
     } catch (error) {
       setNotice(error.message || 'Unable to send the reset email.')
     } finally {
@@ -280,20 +232,12 @@ export function AffiliateForgotPassword() {
   }
 
   return (
-    <AccountShell
-      eyebrow="ACCOUNT RECOVERY"
-      title="Forgot your password?"
-      description="Enter your registered email address to receive a secure password reset link."
-    >
+    <AccountShell eyebrow="ACCOUNT RECOVERY" title="Forgot your password?"
+      description="Enter your registered email address to receive a secure password reset link.">
       <form className="account-form" onSubmit={submit}>
-        <Field
-          label="Email address"
-          type="email"
-          placeholder="Enter your registered email"
-          icon={Mail}
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-        />
+        <Field label="Email address" type="email"
+          placeholder="Enter your registered email" icon={Mail}
+          value={email} onChange={e => setEmail(e.target.value)} />
 
         <button className="account-submit" type="submit" disabled={loading}>
           {loading ? 'Sending...' : 'Send Reset Link'}
@@ -301,16 +245,11 @@ export function AffiliateForgotPassword() {
         </button>
 
         {notice && (
-          <p
-            className="account-notice"
-            role="status"
-            style={{ color: success ? '#16834A' : undefined }}
-          >
+          <p className={`account-notice ${success ? 'account-success' : ''}`} role="status">
             {notice}
           </p>
         )}
       </form>
-
       <div className="account-switch">
         Remember your password? <Link to="/login">Back to Login</Link>
       </div>
@@ -332,31 +271,21 @@ export function AffiliateResetPassword() {
   useEffect(() => {
     let mounted = true
 
-    async function checkRecoverySession() {
+    async function checkSession() {
       const { data, error } = await supabase.auth.getSession()
-
       if (!mounted) return
 
-      if (error) {
-        setNotice(error.message)
-      } else if (data?.session) {
-        setReady(true)
-      } else {
-        setNotice(
-          'This password reset link is invalid or has expired. Please request a new one.'
-        )
-      }
+      if (error) setNotice(error.message)
+      else if (data?.session) setReady(true)
+      else setNotice('This password reset link is invalid or has expired. Please request a new one.')
 
       setChecking(false)
     }
 
-    checkRecoverySession()
+    checkSession()
 
-    const {
-      data: { subscription }
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return
-
       if (event === 'PASSWORD_RECOVERY' && session) {
         setReady(true)
         setNotice('')
@@ -373,33 +302,18 @@ export function AffiliateResetPassword() {
     e.preventDefault()
     setNotice('')
 
-    if (password.length < 8) {
-      setNotice('Your password must contain at least 8 characters.')
-      return
-    }
-
-    if (password !== confirmPassword) {
-      setNotice('Your passwords do not match.')
-      return
-    }
+    if (password.length < 8) return setNotice('Your password must contain at least 8 characters.')
+    if (password !== confirmPassword) return setNotice('Your passwords do not match.')
 
     setLoading(true)
-
     try {
-      const { error } = await supabase.auth.updateUser({
-        password
-      })
-
+      const { error } = await supabase.auth.updateUser({ password })
       if (error) throw error
 
       setSuccess(true)
       setNotice('Your password has been changed successfully.')
-
       await supabase.auth.signOut()
-
-      setTimeout(() => {
-        window.location.href = '/login'
-      }, 1800)
+      setTimeout(() => { window.location.href = '/login' }, 1800)
     } catch (error) {
       setNotice(error.message || 'Unable to update your password.')
     } finally {
@@ -408,57 +322,32 @@ export function AffiliateResetPassword() {
   }
 
   return (
-    <AccountShell
-      eyebrow="SECURE ACCOUNT RECOVERY"
-      title="Create a new password."
-      description="Choose a new password to regain access to your IGA Affiliate account."
-    >
+    <AccountShell eyebrow="SECURE ACCOUNT RECOVERY" title="Create a new password."
+      description="Choose a new password to regain access to your IGA Affiliate account.">
       {checking ? (
         <p className="account-notice">Verifying your reset link...</p>
       ) : ready && !success ? (
         <form className="account-form" onSubmit={submit}>
-          <PasswordField
-            label="New password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            placeholder="Minimum 8 characters"
-          />
+          <PasswordField label="New password" value={password}
+            onChange={e => setPassword(e.target.value)} placeholder="Minimum 8 characters" />
+          <PasswordField label="Confirm new password" value={confirmPassword}
+            onChange={e => setConfirmPassword(e.target.value)} placeholder="Enter your password again" />
 
-          <PasswordField
-            label="Confirm new password"
-            value={confirmPassword}
-            onChange={e => setConfirmPassword(e.target.value)}
-            placeholder="Enter your new password again"
-          />
-
-          <button
-            className="account-submit"
-            type="submit"
-            disabled={loading}
-          >
+          <button className="account-submit" type="submit" disabled={loading}>
             {loading ? 'Updating password...' : 'Save New Password'}
             {!loading && <ArrowRight size={18} />}
           </button>
-
-          {notice && (
-            <p className="account-notice" role="status">
-              {notice}
-            </p>
-          )}
+          {notice && <p className="account-notice" role="status">{notice}</p>}
         </form>
       ) : (
-        <div className="account-notice" role="status">
-          <p style={{ color: success ? '#16834A' : undefined }}>
-            {notice}
-          </p>
+        <div className={`account-notice ${success ? 'account-success' : ''}`} role="status">
+          {notice}
           {success && <p>Redirecting you to the login page...</p>}
-          {!success && <Link to="/forgot-password">Request another reset link</Link>}
+          {!success && <p><Link to="/forgot-password">Request another reset link</Link></p>}
         </div>
       )}
 
-      <div className="account-switch">
-        <Link to="/login">Back to Login</Link>
-      </div>
+      <div className="account-switch"><Link to="/login">Back to Login</Link></div>
     </AccountShell>
   )
 }
@@ -467,15 +356,9 @@ export function AffiliateResetPassword() {
 
 export function AffiliateRegistration() {
   const [form, setForm] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    country: '',
-    password: '',
-    confirmPassword: '',
-    accepted: false
+    fullName: '', email: '', phone: '', country: '',
+    password: '', confirmPassword: '', accepted: false
   })
-
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -489,28 +372,12 @@ export function AffiliateRegistration() {
     setNotice('')
     setSuccess(false)
 
-    if (form.fullName.trim().length < 2) {
-      setNotice('Please enter your full name.')
-      return
-    }
-
-    if (form.password.length < 8) {
-      setNotice('Your password must contain at least 8 characters.')
-      return
-    }
-
-    if (form.password !== form.confirmPassword) {
-      setNotice('Your passwords do not match.')
-      return
-    }
-
-    if (!form.accepted) {
-      setNotice('Please accept the programme terms to continue.')
-      return
-    }
+    if (form.fullName.trim().length < 2) return setNotice('Please enter your full name.')
+    if (form.password.length < 8) return setNotice('Your password must contain at least 8 characters.')
+    if (form.password !== form.confirmPassword) return setNotice('Your passwords do not match.')
+    if (!form.accepted) return setNotice('Please accept the programme terms to continue.')
 
     setLoading(true)
-
     try {
       const { data, error } = await supabase.auth.signUp({
         email: form.email.trim().toLowerCase(),
@@ -527,25 +394,12 @@ export function AffiliateRegistration() {
       })
 
       if (error) throw error
-
-      if (!data.user) {
-        throw new Error('Registration could not be completed. Please try again.')
-      }
-
-      if (data.session) {
-        await supabase.auth.signOut()
-      }
+      if (!data.user) throw new Error('Registration could not be completed. Please try again.')
+      if (data.session) await supabase.auth.signOut()
 
       setSuccess(true)
-      setNotice(
-        'Your registration was received. Please check your email and confirm your email address before signing in.'
-      )
-
-      setForm(previous => ({
-        ...previous,
-        password: '',
-        confirmPassword: ''
-      }))
+      setNotice('Your registration was received. Please check your email and confirm your email address before signing in.')
+      setForm(previous => ({ ...previous, password: '', confirmPassword: '' }))
     } catch (error) {
       setNotice(error.message || 'Registration failed. Please try again.')
     } finally {
@@ -554,87 +408,39 @@ export function AffiliateRegistration() {
   }
 
   return (
-    <AccountShell
-      eyebrow="BECOME AN AFFILIATE"
-      title="Create your account."
-      description="Register to access the IGA Affiliate Programme."
-    >
+    <AccountShell eyebrow="BECOME AN AFFILIATE"
+      title={<>Your journey <span className="account-title-accent">starts here.</span></>}
+      description="Create your account and access the IGA Affiliate Programme.">
       <form className="account-form" onSubmit={submit}>
         <div className="account-form-grid">
-          <Field
-            label="Full name"
-            placeholder="Enter your full name"
-            icon={User}
-            value={form.fullName}
-            onChange={e => update('fullName', e.target.value)}
-          />
-          <Field
-            label="Email address"
-            type="email"
-            placeholder="Enter your email"
-            icon={Mail}
-            value={form.email}
-            onChange={e => update('email', e.target.value)}
-          />
-          <Field
-            label="Phone number"
-            type="tel"
-            placeholder="Enter your phone number"
-            icon={Phone}
-            value={form.phone}
-            onChange={e => update('phone', e.target.value)}
-          />
-          <Field
-            label="Country"
-            placeholder="Enter your country"
-            icon={ExternalLink}
-            value={form.country}
-            onChange={e => update('country', e.target.value)}
-          />
+          <Field label="Full name" placeholder="Enter your full name"
+            icon={User} value={form.fullName} onChange={e => update('fullName', e.target.value)} />
+          <Field label="Email address" type="email" placeholder="Enter your email"
+            icon={Mail} value={form.email} onChange={e => update('email', e.target.value)} />
+          <Field label="Phone number" type="tel" placeholder="Enter your phone number"
+            icon={Phone} value={form.phone} onChange={e => update('phone', e.target.value)} />
+          <Field label="Country" placeholder="Enter your country"
+            icon={ExternalLink} value={form.country} onChange={e => update('country', e.target.value)} />
         </div>
 
-        <PasswordField
-          label="Create password"
-          value={form.password}
-          onChange={e => update('password', e.target.value)}
-          placeholder="Minimum 8 characters"
-        />
-
-        <PasswordField
-          label="Confirm password"
-          value={form.confirmPassword}
-          onChange={e => update('confirmPassword', e.target.value)}
-          placeholder="Enter your password again"
-        />
+        <PasswordField label="Create password" value={form.password}
+          onChange={e => update('password', e.target.value)} placeholder="Minimum 8 characters" />
+        <PasswordField label="Confirm password" value={form.confirmPassword}
+          onChange={e => update('confirmPassword', e.target.value)} placeholder="Enter your password again" />
 
         <label className="terms-check">
-          <input
-            type="checkbox"
-            checked={form.accepted}
-            onChange={e => update('accepted', e.target.checked)}
-          />
-          <span>
-            I have read and agree to the{' '}
-            <Link to="/terms-payouts">Terms & Payouts</Link>{' '}
-            of the IGA Affiliate Programme.
-          </span>
+          <input type="checkbox" checked={form.accepted}
+            onChange={e => update('accepted', e.target.checked)} />
+          <span>I have read and agree to the <Link to="/terms-payouts">Terms & Payouts</Link> of the IGA Affiliate Programme.</span>
         </label>
 
-        <button
-          className="account-submit"
-          type="submit"
-          disabled={loading}
-        >
+        <button className="account-submit" type="submit" disabled={loading}>
           {loading ? 'Creating account...' : 'Create Affiliate Account'}
           {!loading && <ArrowRight size={18} />}
         </button>
 
         {notice && (
-          <p
-            className="account-notice"
-            role="status"
-            style={{ color: success ? '#16834A' : undefined }}
-          >
+          <p className={`account-notice ${success ? 'account-success' : ''}`} role="status">
             {notice}
           </p>
         )}
@@ -642,11 +448,7 @@ export function AffiliateRegistration() {
         {success && (
           <div className="account-notice">
             <strong>What's next?</strong>
-            <p>
-              Open the confirmation email sent to your registered email
-              address. Follow its confirmation button to verify your account.
-              You will then be redirected to the login page.
-            </p>
+            <p>Open the confirmation email sent to your registered email address and follow its confirmation button.</p>
           </div>
         )}
       </form>
@@ -658,14 +460,16 @@ export function AffiliateRegistration() {
   )
 }
 
-/* DASHBOARD */
+/* DASHBOARD COMPONENTS */
 
-function Metric({ icon: Icon, label, value, detail }) {
+function Metric({ icon: Icon, label, value, detail, index }) {
   return (
     <motion.div
       className="dashboard-metric"
-      whileHover={{ y: -5 }}
-      transition={{ type: 'spring', stiffness: 220, damping: 18 }}
+      initial={{ opacity: 0, y: 22 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * .08, duration: .5 }}
+      whileHover={{ y: -6, scale: 1.015 }}
     >
       <div className="dashboard-metric-top">
         <span>{label}</span>
@@ -677,13 +481,95 @@ function Metric({ icon: Icon, label, value, detail }) {
   )
 }
 
+const menuItems = [
+  { label: 'Overview', icon: LayoutDashboard, target: 'overview' },
+  { label: 'Referrals', icon: Users, target: 'referrals' },
+  { label: 'Commissions', icon: CircleDollarSign, target: 'commissions' },
+  { label: 'Payouts', icon: Wallet, target: 'payouts' }
+]
+
 export function AffiliateDashboard() {
+  const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(null)
+  const [affiliate, setAffiliate] = useState(null)
+  const [stats, setStats] = useState({ clicks: 0, conversions: 0, pending: 0, paid: 0 })
+  const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  useEffect(() => {
+    let mounted = true
+
+    async function loadDashboard() {
+      try {
+        const { data: authData, error: authError } = await supabase.auth.getUser()
+        if (authError || !authData?.user) {
+          window.location.href = '/login'
+          return
+        }
+
+        const currentUser = authData.user
+        if (!mounted) return
+        setUser(currentUser)
+
+        const [
+          profileResult,
+          affiliateResult
+        ] = await Promise.all([
+          supabase.from('profiles').select('full_name, role').eq('id', currentUser.id).maybeSingle(),
+          supabase.from('affiliates').select('id, affiliate_code, status, commission_rate').eq('user_id', currentUser.id).maybeSingle()
+        ])
+
+        if (!mounted) return
+        setProfile(profileResult.data || null)
+        setAffiliate(affiliateResult.data || null)
+
+        if (affiliateResult.data?.id) {
+          const affiliateId = affiliateResult.data.id
+
+          const [clicksResult, conversionsResult, commissionsResult] = await Promise.all([
+            supabase.from('referrals').select('id', { count: 'exact', head: true })
+              .eq('affiliate_id', affiliateId).eq('referral_status', 'click'),
+            supabase.from('referrals').select('id', { count: 'exact', head: true })
+              .eq('affiliate_id', affiliateId).eq('referral_status', 'converted'),
+            supabase.from('commissions').select('amount, status').eq('affiliate_id', affiliateId)
+          ])
+
+          if (!mounted) return
+
+          const commissions = commissionsResult.data || []
+          setStats({
+            clicks: clicksResult.count || 0,
+            conversions: conversionsResult.count || 0,
+            pending: commissions.filter(item => ['pending', 'approved'].includes(item.status))
+              .reduce((sum, item) => sum + Number(item.amount || 0), 0),
+            paid: commissions.filter(item => item.status === 'paid')
+              .reduce((sum, item) => sum + Number(item.amount || 0), 0)
+          })
+        }
+      } catch (error) {
+        console.error('Dashboard loading error:', error)
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    }
+
+    loadDashboard()
+    return () => { mounted = false }
+  }, [])
+
+  const fullName =
+    profile?.full_name ||
+    user?.user_metadata?.full_name ||
+    user?.email?.split('@')[0] ||
+    'Affiliate'
+
+  const firstName = fullName.trim().split(/\s+/)[0]
+  const affiliateStatus = affiliate?.status || 'pending'
   const referralLink = ''
 
   async function copyReferral() {
     if (!referralLink) return
-
     try {
       await navigator.clipboard.writeText(referralLink)
       setCopied(true)
@@ -693,148 +579,245 @@ export function AffiliateDashboard() {
     }
   }
 
+  async function logout() {
+    await supabase.auth.signOut()
+    window.location.href = '/login'
+  }
+
+  function navigateTo(target) {
+    document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' })
+    setSidebarOpen(false)
+  }
+
   return (
     <main className="dashboard-page">
-      <header className="dashboard-header">
-        <Link to="/" className="dashboard-brand">
-          <img
-            src="https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg"
-            alt="IGA logo"
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            className="dashboard-mobile-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSidebarOpen(false)}
           />
-          <span>
-            <strong>IGA AFFILIATE</strong>
-            <small>PARTNER DASHBOARD</small>
-          </span>
+        )}
+      </AnimatePresence>
+
+      <aside className={`dashboard-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+        <Link to="/" className="dashboard-side-brand">
+          <img src={LOGO} alt="IGA logo" />
+          <span><strong>IGA AFFILIATE</strong><small>PARTNER PORTAL</small></span>
+          <button className="sidebar-close" onClick={e => { e.preventDefault(); setSidebarOpen(false) }}>
+            <X size={19} />
+          </button>
         </Link>
 
-        <div className="dashboard-header-actions">
-          <span className="dashboard-status"><i /> Affiliate portal</span>
-          <button
-            type="button"
-            className="dashboard-logout"
-            onClick={async () => {
-              await supabase.auth.signOut()
-              window.location.href = '/login'
-            }}
-          >
-            <LogOut size={16} /> Logout
-          </button>
-        </div>
-      </header>
-
-      <div className="dashboard-container">
-        <motion.section
-          className="dashboard-welcome"
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
+        <div className="sidebar-profile">
+          <div className="sidebar-avatar">{firstName.charAt(0).toUpperCase()}</div>
           <div>
-            <span className="account-eyebrow">YOUR AFFILIATE SPACE</span>
-            <h1>Welcome back<span>.</span></h1>
-            <p>Your referrals, performance and commission records in one place.</p>
+            <strong>{fullName}</strong>
+            <small>Affiliate Partner</small>
           </div>
-          <div className="affiliate-id">
-            <ShieldCheck size={19} />
-            <span>
-              <small>AFFILIATE ID</small>
-              <strong>Assigned after registration</strong>
-            </span>
-          </div>
-        </motion.section>
+        </div>
 
-        <section className="referral-panel">
-          <div className="referral-panel-heading">
-            <div>
-              <span className="account-eyebrow">YOUR PERSONAL LINK</span>
-              <h2>Referral link</h2>
-              <p>Share your personal link with prospective clients.</p>
-            </div>
-            <div className="referral-link-icon">
-              <ExternalLink size={22} />
-            </div>
-          </div>
+        <span className="sidebar-label">WORKSPACE</span>
+        <nav className="dashboard-side-nav">
+          {menuItems.map((item, index) => {
+            const Icon = item.icon
+            return (
+              <motion.button
+                key={item.target}
+                type="button"
+                onClick={() => navigateTo(item.target)}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * .06 }}
+              >
+                <Icon size={18} />
+                {item.label}
+                {item.target === 'overview' && <span className="side-active-dot" />}
+              </motion.button>
+            )
+          })}
+        </nav>
 
-          <div className="referral-copy-row">
-            <div className="referral-url">
-              {referralLink || 'Your referral link will appear here after your account is activated.'}
-            </div>
-            <button type="button" onClick={copyReferral} disabled={!referralLink}>
-              {copied ? <Check size={17} /> : <Copy size={17} />}
-              {copied ? 'Copied' : 'Copy link'}
+        <span className="sidebar-label sidebar-tools-label">SUPPORT</span>
+        <nav className="dashboard-side-nav">
+          <Link to="/contact"><HelpCircle size={18} /> Help & Support</Link>
+          <Link to="/"><Building2 size={18} /> Main Website</Link>
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="sidebar-security">
+            <ShieldCheck size={18} />
+            <span><strong>Secure portal</strong><small>Your account is protected</small></span>
+          </div>
+          <button className="sidebar-logout" onClick={logout}>
+            <LogOut size={18} /> Sign Out
+          </button>
+          <small className="sidebar-credit">Developed By <strong>Joma’s Media</strong></small>
+        </div>
+      </aside>
+
+      <section className="dashboard-main">
+        <header className="dashboard-topbar">
+          <div className="dashboard-topbar-left">
+            <button className="dashboard-menu-button" onClick={() => setSidebarOpen(true)} aria-label="Open navigation">
+              <Menu size={21} />
             </button>
+            <div>
+              <span className="dashboard-topbar-eyebrow">IGA AFFILIATE PORTAL</span>
+              <strong>Partner Dashboard</strong>
+            </div>
           </div>
 
-          <div className="referral-footnote">
-            <Clock3 size={15} />
-            Referral attribution settings will be displayed here.
+          <div className="dashboard-topbar-actions">
+            <span className="dashboard-live-status"><i /> Portal active</span>
+            <div className="dashboard-topbar-avatar">{firstName.charAt(0).toUpperCase()}</div>
           </div>
-        </section>
+        </header>
 
-        <section className="dashboard-metrics">
-          <Metric icon={MousePointerClick} label="Clicks" value="0" detail="Total referral clicks" />
-          <Metric icon={Users} label="Conversions" value="0" detail="Confirmed referrals" />
-          <Metric icon={Wallet} label="Pending" value="—" detail="Awaiting commission confirmation" />
-          <Metric icon={TrendingUp} label="Paid" value="—" detail="Total paid commissions" />
-        </section>
+        <div className="dashboard-container">
+          <motion.section
+            className="dashboard-welcome dashboard-hero"
+            id="overview"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: .65 }}
+          >
+            <div className="dashboard-hero-watermark">
+              <img src={LOGO} alt="" />
+            </div>
 
-        <section className="dashboard-content-grid">
-          <div className="dashboard-table-panel">
-            <div className="dashboard-panel-heading">
-              <div>
-                <span className="account-eyebrow">YOUR ACTIVITY</span>
-                <h2>Recent referrals</h2>
+            <div className="dashboard-hero-content">
+              <span className="account-eyebrow">YOUR AFFILIATE SPACE</span>
+              <div className="dashboard-welcome-tag">
+                <Sparkles size={15} /> YOUR PARTNER JOURNEY
               </div>
-              <button type="button" className="dashboard-filter" disabled>
-                All activity
+              <h1>Welcome back, <span>{firstName}</span><b>.</b></h1>
+              <p>Your referrals, performance and commission records, all in one place.</p>
+              <div className="dashboard-ticker">
+                <div className="dashboard-ticker-track">
+                  <span>BUILD CONNECTIONS</span><b>✦</b>
+                  <span>CREATE OPPORTUNITIES</span><b>✦</b>
+                  <span>GROW WITH IGA</span><b>✦</b>
+                  <span>BUILD CONNECTIONS</span><b>✦</b>
+                  <span>CREATE OPPORTUNITIES</span><b>✦</b>
+                  <span>GROW WITH IGA</span><b>✦</b>
+                </div>
+              </div>
+            </div>
+
+            <motion.div
+              className="affiliate-id"
+              initial={{ opacity: 0, scale: .85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: .35 }}
+            >
+              <ShieldCheck size={22} />
+              <span>
+                <small>YOUR AFFILIATE ID</small>
+                <strong>{affiliate?.affiliate_code || (loading ? 'Loading...' : 'Pending assignment')}</strong>
+                <em className={`affiliate-status status-${affiliateStatus}`}>
+                  {affiliateStatus.replace('_', ' ')}
+                </em>
+              </span>
+            </motion.div>
+          </motion.section>
+
+          <motion.section
+            className="referral-panel"
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: .15 }}
+          >
+            <div className="referral-panel-heading">
+              <div>
+                <span className="account-eyebrow">YOUR PERSONAL LINK</span>
+                <h2>Referral link</h2>
+                <p>Share your personal link with prospective clients.</p>
+              </div>
+              <motion.div className="referral-link-icon" animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 2.5, repeat: Infinity }}>
+                <ExternalLink size={23} />
+              </motion.div>
+            </div>
+
+            <div className="referral-copy-row">
+              <div className="referral-url">
+                {affiliate?.affiliate_code
+                  ? 'Your unique referral link will be available when referral tracking is enabled.'
+                  : 'Your referral link will appear here after your account is activated.'}
+              </div>
+              <button type="button" onClick={copyReferral} disabled={!referralLink}>
+                {copied ? <Check size={17} /> : <Copy size={17} />}
+                {copied ? 'Copied' : 'Copy link'}
               </button>
             </div>
-
-            <div className="dashboard-table-scroll">
-              <table className="affiliate-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Company</th>
-                    <th>Status</th>
-                    <th>Payout</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td colSpan="4" className="empty-referrals">
-                      <div>
-                        <Users size={27} />
-                        <strong>No referrals yet</strong>
-                        <span>Your referral activity will appear here.</span>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div className="referral-footnote">
+              <Clock3 size={15} /> Referral tracking availability depends on programme activation.
             </div>
-          </div>
+          </motion.section>
 
-          <aside className="dashboard-payout-panel">
-            <div className="payout-icon">
-              <CreditCard size={23} />
+          <section className="dashboard-metrics" id="commissions">
+            <Metric index={0} icon={MousePointerClick} label="Clicks"
+              value={loading ? '—' : stats.clicks.toLocaleString()} detail="Recorded referral clicks" />
+            <Metric index={1} icon={Users} label="Conversions"
+              value={loading ? '—' : stats.conversions.toLocaleString()} detail="Confirmed referrals" />
+            <Metric index={2} icon={Wallet} label="Pending commissions"
+              value={loading ? '—' : stats.pending.toLocaleString()} detail="Pending and approved amounts" />
+            <Metric index={3} icon={TrendingUp} label="Paid commissions"
+              value={loading ? '—' : stats.paid.toLocaleString()} detail="Total paid commissions" />
+          </section>
+
+          <section className="dashboard-content-grid">
+            <div className="dashboard-table-panel" id="referrals">
+              <div className="dashboard-panel-heading">
+                <div>
+                  <span className="account-eyebrow">YOUR ACTIVITY</span>
+                  <h2>Recent referrals</h2>
+                </div>
+                <span className="dashboard-panel-tag"><Activity size={14} /> Activity</span>
+              </div>
+
+              <div className="dashboard-table-scroll">
+                <table className="affiliate-table">
+                  <thead>
+                    <tr><th>Date</th><th>Company</th><th>Status</th><th>Payout</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colSpan="4" className="empty-referrals">
+                        <div>
+                          <Users size={28} />
+                          <strong>{loading ? 'Loading your activity...' : 'No referrals yet'}</strong>
+                          <span>Your referral activity will appear here when recorded.</span>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <span className="account-eyebrow">PAYOUT CENTRE</span>
-            <h2>Manage your payouts.</h2>
-            <p>Review your commission records and submit payout requests when eligible.</p>
-            <button type="button" disabled className="payout-request-button">
-              Request a payout <ArrowUpRight size={17} />
-            </button>
-            <small>
-              Payout requests will be enabled when your account and payment details are connected.
-            </small>
-          </aside>
-        </section>
 
-        <footer className="dashboard-footer">
-          <span>© {new Date().getFullYear()} IGA Shipbuilding and Repair Yard Limited.</span>
-          <span>Developed By <strong>Joma’s Media</strong></span>
-        </footer>
-      </div>
+            <aside className="dashboard-payout-panel" id="payouts">
+              <div className="payout-icon"><CreditCard size={23} /></div>
+              <span className="account-eyebrow">PAYOUT CENTRE</span>
+              <h2>Keep your earnings in view.</h2>
+              <p>Review your commission records and payout information from your partner portal.</p>
+              <button type="button" disabled className="payout-request-button">
+                Payout requests <ArrowUpRight size={17} />
+              </button>
+              <small>Payout requests will become available when the payout workflow is connected.</small>
+            </aside>
+          </section>
+
+          <footer className="dashboard-footer">
+            <span>© {new Date().getFullYear()} IGA Shipbuilding and Repair Yard Limited.</span>
+            <span>Developed By <strong>Joma’s Media</strong></span>
+          </footer>
+        </div>
+      </section>
     </main>
   )
-}
+                   }
