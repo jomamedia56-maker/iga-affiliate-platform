@@ -1223,3 +1223,203 @@ export function ReferralRedirect() {
     </main>
   )
 }
+
+/* SEPARATE ADMINISTRATOR LOGIN */
+
+export function AdminLogin() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [notice, setNotice] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [visible, setVisible] = useState(false)
+
+  async function submit(e) {
+    e.preventDefault()
+    setNotice('')
+    setLoading(true)
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password
+      })
+
+      if (error) throw error
+
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user.id)
+        .maybeSingle()
+
+      if (profileError) throw profileError
+
+      if (!['admin', 'super_admin'].includes(profile?.role)) {
+        await supabase.auth.signOut()
+        throw new Error('This account is not authorised to access administration.')
+      }
+
+      window.location.href = '/admin'
+    } catch (error) {
+      setNotice(error.message || 'Unable to sign in.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <main style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg,#06152D,#102640)',
+      display: 'grid',
+      placeItems: 'center',
+      padding: 20,
+      fontFamily: 'Manrope,sans-serif'
+    }}>
+      <motion.div
+        initial={{ opacity: 0, y: 35, scale: .96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        style={{
+          width: '100%',
+          maxWidth: 440,
+          background: '#fff',
+          borderRadius: 20,
+          padding: '35px 28px',
+          boxSizing: 'border-box',
+          boxShadow: '0 25px 80px rgba(0,0,0,.25)'
+        }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: 30 }}>
+          <motion.img
+            src="https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg"
+            alt="IGASHIP"
+            style={{ width: 70, height: 70, objectFit: 'contain', borderRadius: 9 }}
+            animate={{ y: [0, -5, 0] }}
+            transition={{ duration: 3, repeat: Infinity }}
+          />
+
+          <h2 style={{ color: '#0B203B', margin: '18px 0 5px', fontSize: 21 }}>
+            IGASHIP AFFILIATE
+          </h2>
+
+          <div style={{
+            color: '#F36A2B',
+            fontSize: 10,
+            fontWeight: 900,
+            letterSpacing: 2
+          }}>
+            ADMINISTRATION PORTAL
+          </div>
+
+          <p style={{ color: '#64748b', fontSize: 13, marginTop: 18 }}>
+            Sign in with your authorised administrator account.
+          </p>
+        </div>
+
+        <form onSubmit={submit} style={{ display: 'grid', gap: 18 }}>
+          <label style={{ display: 'grid', gap: 8 }}>
+            <span style={{ fontSize: 12, fontWeight: 800, color: '#0B203B' }}>
+              Administrator Email
+            </span>
+            <input
+              type="email"
+              required
+              autoComplete="username"
+              placeholder="Enter administrator email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              style={{
+                padding: 14,
+                border: '1px solid #dce2eb',
+                borderRadius: 9,
+                outlineColor: '#F36A2B',
+                fontSize: 13
+              }}
+            />
+          </label>
+
+          <label style={{ display: 'grid', gap: 8 }}>
+            <span style={{ fontSize: 12, fontWeight: 800, color: '#0B203B' }}>
+              Password
+            </span>
+
+            <div style={{ display: 'flex', border: '1px solid #dce2eb', borderRadius: 9 }}>
+              <input
+                type={visible ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  padding: 14,
+                  border: 0,
+                  outline: 0,
+                  background: 'transparent',
+                  fontSize: 13
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setVisible(!visible)}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  padding: '0 13px',
+                  color: '#64748b'
+                }}
+              >
+                {visible ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </label>
+
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              background: '#F36A2B',
+              color: '#fff',
+              border: 0,
+              borderRadius: 9,
+              padding: 15,
+              fontWeight: 900,
+              cursor: loading ? 'wait' : 'pointer',
+              marginTop: 5
+            }}
+          >
+            {loading ? 'VERIFYING ACCESS...' : 'SECURE ADMIN SIGN IN'}
+          </button>
+
+          {notice && (
+            <p style={{
+              color: '#b91c1c',
+              background: '#fef2f2',
+              padding: 12,
+              borderRadius: 8,
+              fontSize: 12,
+              lineHeight: 1.6
+            }}>
+              {notice}
+            </p>
+          )}
+        </form>
+
+        <div style={{
+          textAlign: 'center',
+          borderTop: '1px solid #edf0f4',
+          marginTop: 25,
+          paddingTop: 20,
+          fontSize: 11,
+          color: '#64748b'
+        }}>
+          Protected Administrator Access
+          <br /><br />
+          Developed By <strong>Joma’s Media</strong>
+        </div>
+      </motion.div>
+    </main>
+  )
+}
