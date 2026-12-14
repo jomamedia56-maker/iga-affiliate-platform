@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { supabase } from './supabase.js'
 import {
   ArrowRight, ArrowUpRight, Eye, EyeOff, LockKeyhole,
   Mail, User, Phone, Copy, Check, Wallet, MousePointerClick,
@@ -15,6 +16,7 @@ function AccountShell({ children, eyebrow, title, description }) {
   return (
     <main className="account-page">
       <div className="account-background" />
+
       <motion.div
         className="account-card"
         initial={{ opacity: 0, y: 35, scale: .97 }}
@@ -49,18 +51,35 @@ function AccountShell({ children, eyebrow, title, description }) {
   )
 }
 
-function Field({ label, type = 'text', placeholder, value, onChange, icon: Icon, required = true }) {
+function Field({
+  label,
+  type = 'text',
+  placeholder,
+  value,
+  onChange,
+  icon: Icon,
+  required = true
+}) {
   return (
     <label className="account-field">
       <span>{label}</span>
+
       <div className="account-input-wrap">
         {Icon && <Icon size={17} />}
+
         <input
           type={type}
           placeholder={placeholder}
           value={value}
           onChange={onChange}
           required={required}
+          autoComplete={
+            type === 'email'
+              ? 'email'
+              : type === 'tel'
+                ? 'tel'
+                : 'name'
+          }
         />
       </div>
     </label>
@@ -73,15 +92,19 @@ function PasswordField({ label, value, onChange, placeholder }) {
   return (
     <label className="account-field">
       <span>{label}</span>
+
       <div className="account-input-wrap">
         <LockKeyhole size={17} />
+
         <input
           type={visible ? 'text' : 'password'}
           placeholder={placeholder || 'Enter your password'}
           value={value}
           onChange={onChange}
           required
+          autoComplete="new-password"
         />
+
         <button
           type="button"
           className="password-toggle"
@@ -100,9 +123,22 @@ export function AffiliateLogin() {
   const [password, setPassword] = useState('')
   const [notice, setNotice] = useState('')
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault()
-    setNotice('Login services are being connected. Your account has not been accessed yet.')
+    setNotice('Signing in...')
+
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password
+      })
+
+      if (error) throw error
+
+      window.location.href = '/dashboard'
+    } catch (error) {
+      setNotice(error.message || 'Unable to sign in. Please try again.')
+    }
   }
 
   return (
@@ -132,6 +168,7 @@ export function AffiliateLogin() {
             <input type="checkbox" />
             Remember me
           </label>
+
           <Link to="/forgot-password">Forgot password?</Link>
         </div>
 
@@ -159,14 +196,28 @@ export function AffiliateRegistration() {
     confirmPassword: '',
     accepted: false
   })
+
   const [notice, setNotice] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState(false)
 
   function update(key, value) {
-    setForm(previous => ({ ...previous, [key]: value }))
+    setForm(previous => ({
+      ...previous,
+      [key]: value
+    }))
   }
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault()
+
+    setNotice('')
+    setSuccess(false)
+
+    if (form.fullName.trim().length < 2) {
+      setNotice('Please enter your full name.')
+      return
+    }
 
     if (form.password.length < 8) {
       setNotice('Your password must contain at least 8 characters.')
@@ -183,7 +234,52 @@ export function AffiliateRegistration() {
       return
     }
 
-    setNotice('Registration services are being connected. Your information has not been submitted.')
+    setLoading(true)
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+
+        options: {
+          data: {
+            full_name: form.fullName.trim(),
+            phone: form.phone.trim(),
+            country: form.country.trim(),
+            accepted_programme_terms: true
+          }
+        }
+      })
+
+      if (error) throw error
+
+      if (!data.user) {
+        throw new Error('Registration could not be completed. Please try again.')
+      }
+
+      if (data.session) {
+        await supabase.auth.signOut()
+      }
+
+      setSuccess(true)
+
+      setNotice(
+        'Your registration was received successfully. Please check your email inbox and confirm your email address before signing in.'
+      )
+
+      setForm(previous => ({
+        ...previous,
+        password: '',
+        confirmPassword: ''
+      }))
+
+    } catch (error) {
+      setNotice(
+        error.message || 'Registration failed. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -249,16 +345,45 @@ export function AffiliateRegistration() {
             checked={form.accepted}
             onChange={e => update('accepted', e.target.checked)}
           />
+
           <span>
-            I have read and agree to the <Link to="/terms-payouts">Terms & Payouts</Link> of the IGA Affiliate Programme.
+            I have read and agree to the{' '}
+            <Link to="/terms-payouts">Terms & Payouts</Link>{' '}
+            of the IGA Affiliate Programme.
           </span>
         </label>
 
-        <button className="account-submit" type="submit">
-          Create Affiliate Account <ArrowRight size={18} />
+        <button
+          className="account-submit"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? 'Creating account...' : 'Create Affiliate Account'}
+          {!loading && <ArrowRight size={18} />}
         </button>
 
-        {notice && <p className="account-notice">{notice}</p>}
+        {notice && (
+          <p
+            className="account-notice"
+            role="status"
+            style={{
+              color: success ? '#16834A' : undefined
+            }}
+          >
+            {notice}
+          </p>
+        )}
+
+        {success && (
+          <div className="account-notice">
+            <strong>What's next?</strong>
+            <p>
+              Open the confirmation email sent to your registered
+              email address. Follow its confirmation button to verify
+              your account.
+            </p>
+          </div>
+        )}
       </form>
 
       <div className="account-switch">
@@ -279,6 +404,7 @@ function Metric({ icon: Icon, label, value, detail }) {
         <span>{label}</span>
         <div><Icon size={20} /></div>
       </div>
+
       <strong>{value}</strong>
       <small>{detail}</small>
     </motion.div>
@@ -288,11 +414,11 @@ function Metric({ icon: Icon, label, value, detail }) {
 export function AffiliateDashboard() {
   const [copied, setCopied] = useState(false)
 
-  // The real referral URL and account figures will come from Supabase.
   const referralLink = ''
 
   async function copyReferral() {
     if (!referralLink) return
+
     try {
       await navigator.clipboard.writeText(referralLink)
       setCopied(true)
@@ -310,6 +436,7 @@ export function AffiliateDashboard() {
             src="https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg"
             alt="IGA logo"
           />
+
           <span>
             <strong>IGA AFFILIATE</strong>
             <small>PARTNER DASHBOARD</small>
@@ -318,6 +445,7 @@ export function AffiliateDashboard() {
 
         <div className="dashboard-header-actions">
           <span className="dashboard-status"><i /> Affiliate portal</span>
+
           <Link to="/login" className="dashboard-logout">
             <LogOut size={16} /> Logout
           </Link>
@@ -335,6 +463,7 @@ export function AffiliateDashboard() {
             <h1>Welcome back<span>.</span></h1>
             <p>Your referrals, performance and commission records in one place.</p>
           </div>
+
           <div className="affiliate-id">
             <ShieldCheck size={19} />
             <span>
@@ -351,14 +480,22 @@ export function AffiliateDashboard() {
               <h2>Referral link</h2>
               <p>Share your personal link with prospective clients.</p>
             </div>
-            <div className="referral-link-icon"><ExternalLink size={22} /></div>
+
+            <div className="referral-link-icon">
+              <ExternalLink size={22} />
+            </div>
           </div>
 
           <div className="referral-copy-row">
             <div className="referral-url">
               {referralLink || 'Your referral link will appear here after your account is activated.'}
             </div>
-            <button type="button" onClick={copyReferral} disabled={!referralLink}>
+
+            <button
+              type="button"
+              onClick={copyReferral}
+              disabled={!referralLink}
+            >
               {copied ? <Check size={17} /> : <Copy size={17} />}
               {copied ? 'Copied' : 'Copy link'}
             </button>
@@ -384,6 +521,7 @@ export function AffiliateDashboard() {
                 <span className="account-eyebrow">YOUR ACTIVITY</span>
                 <h2>Recent referrals</h2>
               </div>
+
               <button type="button" className="dashboard-filter" disabled>
                 All activity
               </button>
@@ -399,6 +537,7 @@ export function AffiliateDashboard() {
                     <th>Payout</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   <tr>
                     <td colSpan="4" className="empty-referrals">
@@ -415,14 +554,25 @@ export function AffiliateDashboard() {
           </div>
 
           <aside className="dashboard-payout-panel">
-            <div className="payout-icon"><CreditCard size={23} /></div>
+            <div className="payout-icon">
+              <CreditCard size={23} />
+            </div>
+
             <span className="account-eyebrow">PAYOUT CENTRE</span>
             <h2>Manage your payouts.</h2>
             <p>Review your commission records and submit payout requests when eligible.</p>
-            <button type="button" disabled className="payout-request-button">
+
+            <button
+              type="button"
+              disabled
+              className="payout-request-button"
+            >
               Request a payout <ArrowUpRight size={17} />
             </button>
-            <small>Payout requests will be enabled when your account and payment details are connected.</small>
+
+            <small>
+              Payout requests will be enabled when your account and payment details are connected.
+            </small>
           </aside>
         </section>
 
