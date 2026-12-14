@@ -1,5 +1,11 @@
 
-import { useEffect, useState } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState
+} from 'react'
+
 import {
   Routes,
   Route,
@@ -8,12 +14,14 @@ import {
   useParams,
   useNavigate
 } from 'react-router-dom'
+
 import {
   AnimatePresence,
   motion,
   useScroll,
   useSpring
 } from 'framer-motion'
+
 import {
   ArrowRight,
   ArrowUpRight,
@@ -35,7 +43,12 @@ import {
   CircleHelp,
   ClipboardList,
   Handshake,
-  Sparkles
+  Sparkles,
+  Phone,
+  Clock,
+  Instagram,
+  Facebook,
+  Youtube
 } from 'lucide-react'
 
 import {
@@ -51,7 +64,256 @@ import AdminDashboard from './AdminPages.jsx'
 import AdminWebsiteSettingsPage from './AdminWebsiteSettingsPage.jsx'
 import { supabase } from './supabase.js'
 
-const LOGO = 'https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg'
+/* =====================================================
+   WEBSITE SETTINGS
+===================================================== */
+
+const DEFAULTS = {
+  siteName: 'IGASHIP AFFILIATE',
+  companyName: 'IGA Shipbuilding and Repair Yard Limited',
+  logoUrl: 'https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg',
+  faviconUrl: '',
+  primaryColor: '#F36A2B',
+  secondaryColor: '#0B203B',
+  backgroundColor: '#F3F5F9',
+  fontFamily: 'Manrope',
+  websiteUrl: 'https://iga-affiliate-platform.jomamedia.com.ng',
+
+  announcementEnabled: false,
+  announcementText: '',
+  announcementLink: '',
+
+  heroLabel: 'OFFICIAL AFFILIATE PROGRAMME',
+  heroTitle: 'Connect. Refer. Earn. Grow.',
+  heroDescription: 'Build your network, introduce potential clients to IGA Shipbuilding and Repair Yard Limited, and track your affiliate performance in one place.',
+  heroImage: '',
+  heroButtonText: 'Become an Affiliate',
+  heroButtonLink: '/join',
+
+  aboutTitle: 'Your connections can create opportunities.',
+  aboutText: 'IGASHIP AFFILIATE provides a structured platform for individuals to introduce potential clients to IGA Shipbuilding and Repair Yard Limited and monitor their referral activity.',
+  aboutImage: '',
+
+  servicesTitle: 'Our Programme',
+  servicesDescription: 'Discover the opportunities available through the IGASHIP AFFILIATE programme.',
+
+  contactEmail: '',
+  contactEmail2: '',
+  contactPhone: '',
+  contactPhone2: '',
+  contactWhatsApp: '',
+  contactPerson: '',
+  contactAddress: '',
+  contactLocation: '',
+  contactCity: '',
+  contactState: '',
+  contactCountry: 'Nigeria',
+  contactMapUrl: '',
+  contactOfficeHours: '',
+  contactSupportHours: '',
+
+  instagram: '',
+  facebook: '',
+  tiktok: '',
+  linkedin: '',
+  youtube: '',
+  x: '',
+
+  showAbout: true,
+  showServices: true,
+  showResources: true,
+  showContact: true,
+  showSocials: true,
+
+  footerDescription: 'The affiliate platform of IGA Shipbuilding and Repair Yard Limited.',
+  footerCopyright: 'IGA Shipbuilding and Repair Yard Limited. All rights reserved.',
+  footerDeveloper: 'Developed By Joma’s Media',
+
+  seoTitle: 'IGASHIP AFFILIATE | IGA Shipbuilding and Repair Yard',
+  seoDescription: 'Connect with opportunities through the IGASHIP AFFILIATE programme.',
+  seoKeywords: 'IGASHIP, affiliate programme, IGA Shipbuilding',
+
+  maintenanceTitle: 'We’ll Be Back Soon',
+  maintenanceMessage: 'Our website is undergoing scheduled maintenance. Please check back shortly.',
+  maintenanceContact: ''
+}
+
+const SettingsContext = createContext({
+  settings: DEFAULTS,
+  maintenance: false,
+  settingsLoaded: false
+})
+
+function useSiteSettings() {
+  return useContext(SettingsContext)
+}
+
+function SiteSettingsProvider({ children }) {
+  const [settings, setSettings] = useState(DEFAULTS)
+  const [maintenance, setMaintenance] = useState(false)
+  const [settingsLoaded, setSettingsLoaded] = useState(false)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadSettings() {
+      const { data, error } = await supabase
+        .from('site_settings')
+        .select('*')
+        .eq('id', true)
+        .maybeSingle()
+
+      if (!active) return
+
+      if (error) {
+        console.error('Website settings could not be loaded:', error)
+        setSettingsLoaded(true)
+        return
+      }
+
+      if (data) {
+        setSettings({
+          ...DEFAULTS,
+          ...(data.site_content || {})
+        })
+
+        setMaintenance(Boolean(data.maintenance_enabled))
+      }
+
+      setSettingsLoaded(true)
+    }
+
+    loadSettings()
+
+    const channel = supabase
+      .channel('igaship-live-website-settings')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'site_settings',
+          filter: 'id=eq.true'
+        },
+        payload => {
+          if (!active) return
+
+          if (payload.eventType === 'DELETE') {
+            setSettings(DEFAULTS)
+            setMaintenance(false)
+            return
+          }
+
+          const row = payload.new
+
+          if (row) {
+            setSettings({
+              ...DEFAULTS,
+              ...(row.site_content || {})
+            })
+
+            setMaintenance(Boolean(row.maintenance_enabled))
+          }
+        }
+      )
+      .subscribe(status => {
+        if (status === 'CHANNEL_ERROR') {
+          console.error('Website live updates could not connect.')
+        }
+      })
+
+    return () => {
+      active = false
+      supabase.removeChannel(channel)
+    }
+  }, [])
+
+  useEffect(() => {
+    const root = document.documentElement
+
+    root.style.setProperty(
+      '--iga-primary',
+      settings.primaryColor || DEFAULTS.primaryColor
+    )
+
+    root.style.setProperty(
+      '--iga-secondary',
+      settings.secondaryColor || DEFAULTS.secondaryColor
+    )
+
+    root.style.setProperty(
+      '--iga-background',
+      settings.backgroundColor || DEFAULTS.backgroundColor
+    )
+
+    root.style.setProperty(
+      '--iga-font',
+      settings.fontFamily || DEFAULTS.fontFamily
+    )
+
+    document.body.style.fontFamily =
+      `${settings.fontFamily || DEFAULTS.fontFamily}, sans-serif`
+
+    document.title =
+      settings.seoTitle || settings.siteName || DEFAULTS.seoTitle
+
+    let description = document.querySelector(
+      'meta[name="description"]'
+    )
+
+    if (!description) {
+      description = document.createElement('meta')
+      description.name = 'description'
+      document.head.appendChild(description)
+    }
+
+    description.content =
+      settings.seoDescription || DEFAULTS.seoDescription
+
+    let keywords = document.querySelector(
+      'meta[name="keywords"]'
+    )
+
+    if (!keywords) {
+      keywords = document.createElement('meta')
+      keywords.name = 'keywords'
+      document.head.appendChild(keywords)
+    }
+
+    keywords.content =
+      settings.seoKeywords || DEFAULTS.seoKeywords
+
+    if (settings.faviconUrl) {
+      let favicon = document.querySelector(
+        'link[rel="icon"]'
+      )
+
+      if (!favicon) {
+        favicon = document.createElement('link')
+        favicon.rel = 'icon'
+        document.head.appendChild(favicon)
+      }
+
+      favicon.href = settings.faviconUrl
+    }
+  }, [settings])
+
+  return (
+    <SettingsContext.Provider
+      value={{
+        settings,
+        maintenance,
+        settingsLoaded
+      }}
+    >
+      {children}
+    </SettingsContext.Provider>
+  )
+}
+
+/* =====================================================
+   ANIMATION SETTINGS
+===================================================== */
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -100,7 +362,7 @@ function Reveal({ children, className = '', delay = 0 }) {
   )
 }
 
-function PopOut({ children, className = '', delay = 0 }) {
+function PopOut({ children, className = '' }) {
   return (
     <motion.div
       className={className}
@@ -108,7 +370,6 @@ function PopOut({ children, className = '', delay = 0 }) {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ delay }}
     >
       {children}
     </motion.div>
@@ -116,10 +377,12 @@ function PopOut({ children, className = '', delay = 0 }) {
 }
 
 function AnimatedLogo({ size = 43 }) {
+  const { settings } = useSiteSettings()
+
   return (
     <motion.img
-      src={LOGO}
-      alt="IGA Shipbuilding and Repair Yard"
+      src={settings.logoUrl || DEFAULTS.logoUrl}
+      alt={settings.siteName || DEFAULTS.siteName}
       style={{
         width: size,
         height: size,
@@ -140,9 +403,11 @@ function AnimatedLogo({ size = 43 }) {
 }
 
 function DeveloperCredit() {
+  const { settings } = useSiteSettings()
+
   return (
     <span className="developer-credit">
-      Developed By <strong>Joma’s Media</strong>
+      {settings.footerDeveloper || 'Developed By Joma’s Media'}
     </span>
   )
 }
@@ -156,6 +421,8 @@ function ScrollProgress() {
     restDelta: 0.001
   })
 
+  const { settings } = useSiteSettings()
+
   return (
     <motion.div
       style={{
@@ -165,7 +432,7 @@ function ScrollProgress() {
         left: 0,
         right: 0,
         height: 3,
-        background: '#F36A2B',
+        background: settings.primaryColor || DEFAULTS.primaryColor,
         transformOrigin: '0%',
         zIndex: 2000
       }}
@@ -177,27 +444,87 @@ function ScrollToTop() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [pathname])
 
   return null
 }
 
+/* =====================================================
+   ANNOUNCEMENT
+===================================================== */
+
+function AnnouncementBar() {
+  const { settings } = useSiteSettings()
+
+  if (
+    !settings.announcementEnabled ||
+    !settings.announcementText
+  ) return null
+
+  const content = (
+    <div className="iga-announcement-content">
+      <Sparkles size={15} />
+      <span>{settings.announcementText}</span>
+      {settings.announcementLink && (
+        <ArrowUpRight size={15} />
+      )}
+    </div>
+  )
+
+  return (
+    <div
+      style={{
+        background: settings.primaryColor || DEFAULTS.primaryColor,
+        color: '#fff',
+        padding: '11px 16px',
+        textAlign: 'center',
+        fontSize: 12,
+        fontWeight: 800
+      }}
+    >
+      {settings.announcementLink ? (
+        <a
+          href={settings.announcementLink}
+          style={{
+            color: 'inherit',
+            textDecoration: 'none'
+          }}
+        >
+          {content}
+        </a>
+      ) : content}
+
+      <style>{`
+        .iga-announcement-content {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 9px;
+          flex-wrap: wrap;
+        }
+      `}</style>
+    </div>
+  )
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
 function Header() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
+  const { settings } = useSiteSettings()
 
   const links = [
     ['Home', '/'],
-    ['How It Works', '/how-it-works'],
-    ['Resources', '/resources'],
-    ['About IGA', '/about'],
+    ['How It Works', '/how-it-works', settings.showServices],
+    ['Resources', '/resources', settings.showResources],
+    ['About IGA', '/about', settings.showAbout],
     ['Terms & Payouts', '/terms-payouts'],
-    ['Contact', '/contact']
-  ]
+    ['Contact', '/contact', settings.showContact]
+  ].filter(item => item.length === 2 || item[2] !== false)
 
   return (
     <motion.header
@@ -214,7 +541,7 @@ function Header() {
         >
           <AnimatedLogo size={42} />
           <span>
-            <strong>IGASHIP AFFILIATE</strong>
+            <strong>{settings.siteName || DEFAULTS.siteName}</strong>
             <small>SHIP REPAIR YARD</small>
           </span>
         </Link>
@@ -263,14 +590,8 @@ function Header() {
             Login
           </Link>
 
-          <motion.div
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
-          >
-            <Link
-              to="/join"
-              className="button button-orange"
-            >
+          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+            <Link to="/join" className="button button-orange">
               Become an Affiliate <ArrowUpRight size={16} />
             </Link>
           </motion.div>
@@ -298,6 +619,10 @@ function Header() {
   )
 }
 
+/* =====================================================
+   MARQUEE AND FOOTER
+===================================================== */
+
 function Marquee() {
   const items = [
     'CONNECT WITH OPPORTUNITY',
@@ -319,8 +644,7 @@ function Marquee() {
       >
         {[...items, ...items].map((item, i) => (
           <span key={i}>
-            {item}
-            <b>✦</b>
+            {item}<b>✦</b>
           </span>
         ))}
       </motion.div>
@@ -329,30 +653,63 @@ function Marquee() {
 }
 
 function Footer() {
+  const { settings } = useSiteSettings()
+
+  const socials = [
+    ['Instagram', settings.instagram],
+    ['Facebook', settings.facebook],
+    ['TikTok', settings.tiktok],
+    ['LinkedIn', settings.linkedin],
+    ['YouTube', settings.youtube],
+    ['X', settings.x]
+  ].filter(([, url]) => url)
+
+  const address = [
+    settings.contactAddress,
+    settings.contactLocation,
+    settings.contactCity,
+    settings.contactState,
+    settings.contactCountry
+  ].filter(Boolean).join(', ')
+
   return (
     <footer className="site-footer">
       <div className="footer-main">
         <div className="footer-brand">
           <div className="footer-logo">
             <AnimatedLogo size={43} />
-            <strong>IGASHIP AFFILIATE</strong>
+            <strong>{settings.siteName || DEFAULTS.siteName}</strong>
           </div>
 
           <p>
-            The affiliate platform of IGA Shipbuilding and
-            Repair Yard Limited. Connect with opportunities
-            through referrals.
+            {settings.footerDescription || DEFAULTS.footerDescription}
           </p>
+
+          {settings.showSocials && socials.length > 0 && (
+            <div className="iga-footer-socials">
+              {socials.map(([name, url]) => (
+                <a
+                  key={name}
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={name}
+                >
+                  {name}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="footer-column">
           <h4>EXPLORE</h4>
           <Link to="/">Home</Link>
-          <Link to="/how-it-works">How It Works</Link>
-          <Link to="/resources">Resources</Link>
-          <Link to="/about">About IGA</Link>
+          {settings.showServices && <Link to="/how-it-works">How It Works</Link>}
+          {settings.showResources && <Link to="/resources">Resources</Link>}
+          {settings.showAbout && <Link to="/about">About IGA</Link>}
           <Link to="/terms-payouts">Terms & Payouts</Link>
-          <Link to="/contact">Contact</Link>
+          {settings.showContact && <Link to="/contact">Contact</Link>}
         </div>
 
         <div className="footer-column">
@@ -363,27 +720,78 @@ function Footer() {
 
         <div className="footer-column">
           <h4>CONTACT</h4>
-          <span>
-            <Mail size={16} />
-            Official email coming soon
-          </span>
-          <span>
-            <MapPin size={16} />
-            Company location to be confirmed
-          </span>
+
+          {settings.contactEmail && (
+            <a href={`mailto:${settings.contactEmail}`}>
+              <Mail size={16} />
+              {settings.contactEmail}
+            </a>
+          )}
+
+          {settings.contactEmail2 && (
+            <a href={`mailto:${settings.contactEmail2}`}>
+              <Mail size={16} />
+              {settings.contactEmail2}
+            </a>
+          )}
+
+          {settings.contactPhone && (
+            <a href={`tel:${settings.contactPhone}`}>
+              <Phone size={16} />
+              {settings.contactPhone}
+            </a>
+          )}
+
+          {address && (
+            <span>
+              <MapPin size={16} />
+              {address}
+            </span>
+          )}
+
+          {settings.contactOfficeHours && (
+            <span>
+              <Clock size={16} />
+              {settings.contactOfficeHours}
+            </span>
+          )}
+
+          {!settings.contactEmail &&
+            !settings.contactPhone &&
+            !address && (
+              <span>Contact information will be published here.</span>
+            )}
         </div>
       </div>
 
       <div className="footer-bottom">
         <span>
-          © {new Date().getFullYear()} IGA Shipbuilding and Repair Yard Limited.
+          © {new Date().getFullYear()} {settings.footerCopyright || DEFAULTS.footerCopyright}
         </span>
         <DeveloperCredit />
-        <span>IGASHIP AFFILIATE PLATFORM</span>
+        <span>{settings.siteName || DEFAULTS.siteName}</span>
       </div>
+
+      <style>{`
+        .iga-footer-socials {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-top: 15px;
+        }
+        .iga-footer-socials a {
+          color: #D9A16F;
+          font-size: 11px;
+          text-decoration: none;
+        }
+      `}</style>
     </footer>
   )
 }
+
+/* =====================================================
+   REUSABLE PAGE COMPONENTS
+===================================================== */
 
 function PageHero({ label, title, accent, description }) {
   return (
@@ -394,10 +802,7 @@ function PageHero({ label, title, accent, description }) {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, ease }}
         >
-          <span className="eyebrow">
-            <span /> {label}
-          </span>
-
+          <span className="eyebrow"><span /> {label}</span>
           <motion.h1
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -405,7 +810,6 @@ function PageHero({ label, title, accent, description }) {
           >
             {title} <em>{accent}</em>
           </motion.h1>
-
           <p>{description}</p>
         </motion.div>
       </div>
@@ -417,7 +821,6 @@ function SectionHeading({ label, title, accent, description }) {
   return (
     <Reveal className="section-heading">
       <span className="eyebrow eyebrow-dark">{label}</span>
-
       <motion.h2
         initial={{ opacity: 0, y: 25, scale: 0.94 }}
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -426,7 +829,6 @@ function SectionHeading({ label, title, accent, description }) {
       >
         {title} <em>{accent}</em>
       </motion.h2>
-
       {description && <p>{description}</p>}
     </Reveal>
   )
@@ -453,17 +855,11 @@ function FeatureCard({ icon: Icon, title, text, number }) {
           <Icon size={24} />
         </motion.div>
 
-        {number && (
-          <span className="feature-number">{number}</span>
-        )}
-
+        {number && <span className="feature-number">{number}</span>}
         <h3>{title}</h3>
         <p>{text}</p>
 
-        <motion.div
-          className="feature-arrow"
-          whileHover={{ x: 6 }}
-        >
+        <motion.div className="feature-arrow" whileHover={{ x: 6 }}>
           <ChevronRight />
         </motion.div>
       </motion.div>
@@ -471,7 +867,13 @@ function FeatureCard({ icon: Icon, title, text, number }) {
   )
 }
 
+/* =====================================================
+   HOMEPAGE
+===================================================== */
+
 function Home() {
+  const { settings } = useSiteSettings()
+
   const features = [
     {
       icon: Users,
@@ -516,7 +918,12 @@ function Home() {
   return (
     <>
       <section className="hero">
-        <div className="hero-image" />
+        <div
+          className="hero-image"
+          style={settings.heroImage ? {
+            backgroundImage: `url("${settings.heroImage}")`
+          } : {}}
+        />
         <div className="hero-overlay" />
 
         <div className="hero-content page-container">
@@ -535,7 +942,7 @@ function Home() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <span /> OFFICIAL AFFILIATE PROGRAMME
+            <span /> {settings.heroLabel}
           </motion.span>
 
           <motion.h1
@@ -543,20 +950,7 @@ function Home() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 1, delay: 0.3, ease }}
           >
-            Connect. Refer.
-            <br />
-            <motion.em
-              animate={{
-                textShadow: [
-                  '0 0 0px rgba(243,106,43,0)',
-                  '0 0 25px rgba(243,106,43,0.4)',
-                  '0 0 0px rgba(243,106,43,0)'
-                ]
-              }}
-              transition={{ duration: 4, repeat: Infinity }}
-            >
-              Earn. Grow.
-            </motion.em>
+            {settings.heroTitle}
           </motion.h1>
 
           <motion.p
@@ -564,9 +958,7 @@ function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
           >
-            Build your network, introduce potential clients
-            to IGA Shipbuilding and Repair Yard Limited,
-            and track your affiliate performance in one place.
+            {settings.heroDescription}
           </motion.p>
 
           <motion.div
@@ -575,26 +967,18 @@ function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8 }}
           >
-            <motion.div
-              whileHover={{ scale: 1.055, y: -4 }}
-              whileTap={{ scale: 0.96 }}
-            >
+            <motion.div whileHover={{ scale: 1.055, y: -4 }} whileTap={{ scale: 0.96 }}>
               <Link
-                to="/join"
+                to={settings.heroButtonLink || '/join'}
                 className="button button-orange button-large"
               >
-                Become an Affiliate <ArrowRight size={18} />
+                {settings.heroButtonText || 'Become an Affiliate'}
+                <ArrowRight size={18} />
               </Link>
             </motion.div>
 
-            <motion.div
-              whileHover={{ scale: 1.04, y: -3 }}
-              whileTap={{ scale: 0.97 }}
-            >
-              <Link
-                to="/how-it-works"
-                className="button button-outline button-large"
-              >
+            <motion.div whileHover={{ scale: 1.04, y: -3 }} whileTap={{ scale: 0.97 }}>
+              <Link to="/how-it-works" className="button button-outline button-large">
                 How It Works
               </Link>
             </motion.div>
@@ -603,11 +987,7 @@ function Home() {
           <motion.div
             className="hero-trust"
             animate={{ y: [0, -5, 0] }}
-            transition={{
-              duration: 3,
-              repeat: Infinity,
-              ease: 'easeInOut'
-            }}
+            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
           >
             <ShieldCheck size={18} />
             <span>Track your referrals and commission records</span>
@@ -615,7 +995,7 @@ function Home() {
         </div>
 
         <div className="hero-caption">
-          <span>IGA SHIPBUILDING & REPAIR YARD LIMITED</span>
+          <span>{settings.companyName || DEFAULTS.companyName}</span>
           <span>01 / 06</span>
         </div>
 
@@ -657,58 +1037,49 @@ function Home() {
         ))}
       </section>
 
-      <section className="section section-white">
-        <div className="page-container intro-grid">
-          <Reveal>
-            <span className="eyebrow eyebrow-dark">
-              ABOUT THE PROGRAMME
-            </span>
+      {settings.showAbout && (
+        <section className="section section-white">
+          <div className="page-container intro-grid">
+            <Reveal>
+              <span className="eyebrow eyebrow-dark">ABOUT THE PROGRAMME</span>
+              <motion.h2
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={spring}
+              >
+                {settings.aboutTitle}
+              </motion.h2>
+            </Reveal>
 
-            <motion.h2
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={spring}
-            >
-              Your connections can create <em>opportunities.</em>
-            </motion.h2>
-          </Reveal>
-
-          <Reveal delay={0.15}>
-            <p className="intro-copy">
-              IGASHIP AFFILIATE provides a structured platform
-              for individuals to introduce potential clients
-              to IGA Shipbuilding and Repair Yard Limited
-              and monitor their referral activity.
-            </p>
-
-            <Link to="/about" className="text-link">
-              Discover About IGA <ArrowRight size={17} />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="section section-light">
-        <div className="page-container">
-          <SectionHeading
-            label="WHY BECOME AN AFFILIATE"
-            title="Everything you need to manage"
-            accent="your referrals."
-            description="An organised platform to help you monitor your affiliate activity."
-          />
-
-          <div className="feature-grid">
-            {features.map((item, i) => (
-              <FeatureCard
-                key={item.title}
-                {...item}
-                number={`0${i + 1}`}
-              />
-            ))}
+            <Reveal delay={0.15}>
+              <p className="intro-copy">{settings.aboutText}</p>
+              <Link to="/about" className="text-link">
+                Discover About IGA <ArrowRight size={17} />
+              </Link>
+            </Reveal>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {settings.showServices && (
+        <section className="section section-light">
+          <div className="page-container">
+            <SectionHeading
+              label="WHY BECOME AN AFFILIATE"
+              title={settings.servicesTitle || 'Our Programme'}
+              accent=""
+              description={settings.servicesDescription}
+            />
+
+            <div className="feature-grid">
+              {features.map((item, i) => (
+                <FeatureCard key={item.title} {...item} number={`0${i + 1}`} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <Marquee />
 
@@ -724,25 +1095,16 @@ function Home() {
           <div className="steps-grid">
             {steps.map((item, i) => (
               <PopOut key={item.title}>
-                <motion.div
-                  className="step-card"
-                  whileHover={{ y: -10, scale: 1.025 }}
-                  transition={spring}
-                >
+                <motion.div className="step-card" whileHover={{ y: -10, scale: 1.025 }} transition={spring}>
                   <div className="step-top">
                     <span>0{i + 1}</span>
                     <motion.div
                       animate={{ y: [0, -5, 0] }}
-                      transition={{
-                        duration: 3,
-                        repeat: Infinity,
-                        delay: i * 0.3
-                      }}
+                      transition={{ duration: 3, repeat: Infinity, delay: i * 0.3 }}
                     >
                       <item.icon size={27} />
                     </motion.div>
                   </div>
-
                   <h3>{item.title}</h3>
                   <p>{item.text}</p>
                 </motion.div>
@@ -751,10 +1113,7 @@ function Home() {
           </div>
 
           <div className="center-action">
-            <Link
-              to="/how-it-works"
-              className="button button-orange"
-            >
+            <Link to="/how-it-works" className="button button-orange">
               See How It Works <ArrowRight size={17} />
             </Link>
           </div>
@@ -772,29 +1131,12 @@ function Home() {
               <Sparkles size={30} />
             </motion.div>
 
-            <span className="eyebrow">
-              YOUR NEXT OPPORTUNITY STARTS HERE
-            </span>
+            <span className="eyebrow">YOUR NEXT OPPORTUNITY STARTS HERE</span>
+            <h2>Turn connections into<br /><em>opportunities.</em></h2>
+            <p>Take the next step and become part of the IGASHIP Affiliate Programme.</p>
 
-            <h2>
-              Turn connections into
-              <br />
-              <em>opportunities.</em>
-            </h2>
-
-            <p>
-              Take the next step and become part of the
-              IGASHIP Affiliate Programme.
-            </p>
-
-            <motion.div
-              whileHover={{ scale: 1.06, y: -4 }}
-              whileTap={{ scale: 0.96 }}
-            >
-              <Link
-                to="/join"
-                className="button button-orange button-large"
-              >
+            <motion.div whileHover={{ scale: 1.06, y: -4 }} whileTap={{ scale: 0.96 }}>
+              <Link to="/join" className="button button-orange button-large">
                 Become an Affiliate <ArrowRight size={18} />
               </Link>
             </motion.div>
@@ -805,7 +1147,13 @@ function Home() {
   )
 }
 
+/* =====================================================
+   ABOUT PAGE
+===================================================== */
+
 function About() {
+  const { settings } = useSiteSettings()
+
   const items = [
     [Handshake, 'Connections', 'Introduce prospective clients to IGA.'],
     [ShieldCheck, 'Transparency', 'Keep referral and commission records organised.'],
@@ -826,34 +1174,39 @@ function About() {
         <div className="page-container split-section">
           <Reveal>
             <span className="eyebrow eyebrow-dark">WHO WE ARE</span>
-            <h2>Introducing <em>IGASHIP AFFILIATE.</em></h2>
-
+            <h2>{settings.aboutTitle}</h2>
+            <p>{settings.aboutText}</p>
             <p>
-              IGASHIP AFFILIATE is the referral platform of
-              IGA Shipbuilding and Repair Yard Limited.
-            </p>
-
-            <p>
-              The platform is designed to help affiliates
-              introduce prospective clients, monitor referral
-              activity and manage commission and payout records.
+              The platform helps affiliates introduce prospective clients,
+              monitor referral activity and manage commission and payout records.
             </p>
           </Reveal>
 
           <PopOut>
-            <motion.div
-              className="about-visual"
-              whileHover={{ scale: 1.025 }}
-            >
-              <motion.div
-                animate={{ y: [0, -12, 0], rotate: [0, 3, 0] }}
-                transition={{ duration: 5, repeat: Infinity }}
-              >
-                <Ship size={70} strokeWidth={1.1} />
-              </motion.div>
-
-              <span>IGA SHIPBUILDING & REPAIR YARD</span>
-              <strong>Connections create opportunities.</strong>
+            <motion.div className="about-visual" whileHover={{ scale: 1.025 }}>
+              {settings.aboutImage ? (
+                <img
+                  src={settings.aboutImage}
+                  alt="About the company"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    borderRadius: 'inherit'
+                  }}
+                />
+              ) : (
+                <>
+                  <motion.div
+                    animate={{ y: [0, -12, 0], rotate: [0, 3, 0] }}
+                    transition={{ duration: 5, repeat: Infinity }}
+                  >
+                    <Ship size={70} strokeWidth={1.1} />
+                  </motion.div>
+                  <span>{settings.companyName}</span>
+                  <strong>Connections create opportunities.</strong>
+                </>
+              )}
             </motion.div>
           </PopOut>
         </div>
@@ -866,7 +1219,6 @@ function About() {
             title="A structured way to manage"
             accent="referrals."
           />
-
           <div className="feature-grid">
             {items.map(([Icon, title, text], i) => (
               <FeatureCard
@@ -883,6 +1235,10 @@ function About() {
     </>
   )
 }
+
+/* =====================================================
+   HOW IT WORKS
+===================================================== */
 
 function HowItWorks() {
   const steps = [
@@ -908,17 +1264,10 @@ function HowItWorks() {
           <div className="timeline">
             {steps.map(([number, title, text]) => (
               <Reveal key={number}>
-                <motion.div
-                  className="timeline-item"
-                  whileHover={{ x: 7, backgroundColor: '#FAFBFD' }}
-                >
-                  <motion.span
-                    className="timeline-number"
-                    whileHover={{ scale: 1.15, rotate: 5 }}
-                  >
+                <motion.div className="timeline-item" whileHover={{ x: 7, backgroundColor: '#FAFBFD' }}>
+                  <motion.span className="timeline-number" whileHover={{ scale: 1.15, rotate: 5 }}>
                     {number}
                   </motion.span>
-
                   <div>
                     <h3>{title}</h3>
                     <p>{text}</p>
@@ -929,10 +1278,7 @@ function HowItWorks() {
           </div>
 
           <div className="center-action">
-            <Link
-              to="/join"
-              className="button button-orange button-large"
-            >
+            <Link to="/join" className="button button-orange button-large">
               Become an Affiliate <ArrowRight size={18} />
             </Link>
           </div>
@@ -941,6 +1287,10 @@ function HowItWorks() {
     </>
   )
 }
+
+/* =====================================================
+   RESOURCES
+===================================================== */
 
 function Resources() {
   const resources = [
@@ -982,8 +1332,7 @@ function Resources() {
 
           <Reveal>
             <p className="form-notice">
-              Detailed programme guides and downloadable
-              documents will be published here when officially approved.
+              Detailed programme guides and downloadable documents will be published here when officially approved.
             </p>
           </Reveal>
         </div>
@@ -991,6 +1340,10 @@ function Resources() {
     </>
   )
 }
+
+/* =====================================================
+   TERMS AND PAYOUTS
+===================================================== */
 
 function TermsPayouts() {
   const topics = [
@@ -1023,12 +1376,8 @@ function TermsPayouts() {
           <div className="timeline">
             {topics.map(([title, text], i) => (
               <Reveal key={title}>
-                <motion.div
-                  className="timeline-item"
-                  whileHover={{ x: 6 }}
-                >
+                <motion.div className="timeline-item" whileHover={{ x: 6 }}>
                   <span className="timeline-number">0{i + 1}</span>
-
                   <div>
                     <h3>{title}</h3>
                     <p>{text}</p>
@@ -1041,16 +1390,12 @@ function TermsPayouts() {
           <Reveal>
             <div className="terms-disclaimer">
               <ShieldCheck size={23} />
-
               <div>
                 <strong>Important programme notice</strong>
-
                 <p>
-                  The official commission schedule, eligibility
-                  rules, payout minimums, processing timelines
-                  and complete legal terms must be confirmed
-                  and published by IGA before the programme
-                  opens to affiliates.
+                  The official commission schedule, eligibility rules, payout minimums,
+                  processing timelines and complete legal terms must be confirmed and
+                  published by IGA before the programme opens to affiliates.
                 </p>
               </div>
             </div>
@@ -1061,8 +1406,21 @@ function TermsPayouts() {
   )
 }
 
+/* =====================================================
+   CONTACT
+===================================================== */
+
 function Contact() {
+  const { settings } = useSiteSettings()
   const [sent, setSent] = useState(false)
+
+  const address = [
+    settings.contactAddress,
+    settings.contactLocation,
+    settings.contactCity,
+    settings.contactState,
+    settings.contactCountry
+  ].filter(Boolean).join(', ')
 
   function submit(e) {
     e.preventDefault()
@@ -1083,27 +1441,98 @@ function Contact() {
           <Reveal>
             <span className="eyebrow eyebrow-dark">GET IN TOUCH</span>
             <h2>We're here to help.</h2>
-
             <p>
-              Use the enquiry form to contact the
-              IGASHIP AFFILIATE team.
+              {settings.contactPerson
+                ? `Contact ${settings.contactPerson} for enquiries.`
+                : 'Use the contact information below to reach the IGASHIP AFFILIATE team.'}
             </p>
 
-            <div className="contact-detail">
-              <Mail />
-              <div>
-                <strong>Email</strong>
-                <span>Official contact details coming soon</span>
+            {settings.contactEmail && (
+              <div className="contact-detail">
+                <Mail />
+                <div>
+                  <strong>Email</strong>
+                  <a href={`mailto:${settings.contactEmail}`}>
+                    {settings.contactEmail}
+                  </a>
+                </div>
               </div>
-            </div>
+            )}
 
-            <div className="contact-detail">
-              <MapPin />
-              <div>
-                <strong>Location</strong>
-                <span>Company location to be confirmed</span>
+            {settings.contactEmail2 && (
+              <div className="contact-detail">
+                <Mail />
+                <div>
+                  <strong>Alternative email</strong>
+                  <a href={`mailto:${settings.contactEmail2}`}>
+                    {settings.contactEmail2}
+                  </a>
+                </div>
               </div>
-            </div>
+            )}
+
+            {settings.contactPhone && (
+              <div className="contact-detail">
+                <Phone />
+                <div>
+                  <strong>Phone</strong>
+                  <a href={`tel:${settings.contactPhone}`}>
+                    {settings.contactPhone}
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {settings.contactWhatsApp && (
+              <div className="contact-detail">
+                <Phone />
+                <div>
+                  <strong>WhatsApp</strong>
+                  <a
+                    href={`https://wa.me/${settings.contactWhatsApp.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Chat on WhatsApp
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {address && (
+              <div className="contact-detail">
+                <MapPin />
+                <div>
+                  <strong>Location</strong>
+                  <span>{address}</span>
+                  {settings.contactMapUrl && (
+                    <a href={settings.contactMapUrl} target="_blank" rel="noreferrer">
+                      View on map
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {settings.contactOfficeHours && (
+              <div className="contact-detail">
+                <Clock />
+                <div>
+                  <strong>Office hours</strong>
+                  <span>{settings.contactOfficeHours}</span>
+                </div>
+              </div>
+            )}
+
+            {settings.contactSupportHours && (
+              <div className="contact-detail">
+                <Clock />
+                <div>
+                  <strong>Support hours</strong>
+                  <span>{settings.contactSupportHours}</span>
+                </div>
+              </div>
+            )}
           </Reveal>
 
           <PopOut>
@@ -1125,11 +1554,7 @@ function Contact() {
 
               <label>
                 Your message
-                <textarea
-                  required
-                  rows="5"
-                  placeholder="Write your message..."
-                />
+                <textarea required rows="5" placeholder="Write your message..." />
               </label>
 
               <motion.button
@@ -1143,9 +1568,8 @@ function Contact() {
 
               {sent && (
                 <p className="form-notice">
-                  This form is currently a visual placeholder.
-                  Message delivery will be enabled when the
-                  contact backend is connected.
+                  The enquiry form is not connected to a message-delivery service yet.
+                  Please use the official contact details shown on this page.
                 </p>
               )}
             </form>
@@ -1156,13 +1580,78 @@ function Contact() {
   )
 }
 
+/* =====================================================
+   MAINTENANCE PAGE
+===================================================== */
+
+function MaintenancePage() {
+  const { settings } = useSiteSettings()
+
+  return (
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'grid',
+        placeItems: 'center',
+        padding: 25,
+        textAlign: 'center',
+        color: '#fff',
+        background: settings.secondaryColor || '#06152D'
+      }}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 30, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        style={{ maxWidth: 520 }}
+      >
+        <AnimatedLogo size={75} />
+
+        <div
+          style={{
+            color: settings.primaryColor || '#F36A2B',
+            fontWeight: 950,
+            letterSpacing: 2,
+            fontSize: 11,
+            marginTop: 25
+          }}
+        >
+          {settings.siteName || DEFAULTS.siteName}
+        </div>
+
+        <h1 style={{ fontSize: 'clamp(28px, 6vw, 45px)', margin: '15px 0' }}>
+          {settings.maintenanceTitle || DEFAULTS.maintenanceTitle}
+        </h1>
+
+        <p style={{ color: '#CBD5E1', lineHeight: 1.9 }}>
+          {settings.maintenanceMessage || DEFAULTS.maintenanceMessage}
+        </p>
+
+        {settings.maintenanceContact && (
+          <p style={{ color: '#D9A16F', marginTop: 20 }}>
+            {settings.maintenanceContact}
+          </p>
+        )}
+
+        <div
+          style={{
+            width: 45,
+            height: 4,
+            borderRadius: 10,
+            margin: '28px auto',
+            background: settings.primaryColor || '#F36A2B'
+          }}
+        />
+      </motion.div>
+    </div>
+  )
+}
+
 function Placeholder({ title }) {
   return (
     <section className="section section-white placeholder-page">
       <div className="page-container">
         <PopOut>
           <span className="eyebrow eyebrow-dark">IGASHIP AFFILIATE</span>
-
           <motion.h1
             initial={{ opacity: 0, y: 30, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -1170,9 +1659,7 @@ function Placeholder({ title }) {
           >
             {title}
           </motion.h1>
-
           <p>This section is being prepared.</p>
-
           <Link to="/" className="button button-orange">
             Return Home <ArrowRight size={17} />
           </Link>
@@ -1182,12 +1669,17 @@ function Placeholder({ title }) {
   )
 }
 
-/* REFERRAL TRACKING */
+/* =====================================================
+   REFERRAL TRACKING
+===================================================== */
 
 function ReferralRedirect() {
   const { affiliateCode } = useParams()
   const navigate = useNavigate()
-  const [message, setMessage] = useState('Connecting you with an opportunity...')
+  const { settings } = useSiteSettings()
+  const [message, setMessage] = useState(
+    'Connecting you with an opportunity...'
+  )
 
   useEffect(() => {
     let active = true
@@ -1198,11 +1690,11 @@ function ReferralRedirect() {
 
         if (!cleanCode || cleanCode.length > 30) {
           setMessage('This referral link is not valid.')
+          if (active) navigate('/', { replace: true })
           return
         }
 
         const storageKey = 'igaship_referral_visitor'
-
         let visitorToken = localStorage.getItem(storageKey)
 
         if (!visitorToken) {
@@ -1229,9 +1721,7 @@ function ReferralRedirect() {
         console.error('Referral tracking error:', error)
         setMessage('Opening the IGA affiliate platform...')
       } finally {
-        if (active) {
-          navigate('/', { replace: true })
-        }
+        if (active) navigate('/', { replace: true })
       }
     }
 
@@ -1260,8 +1750,8 @@ function ReferralRedirect() {
         style={{ maxWidth: 340 }}
       >
         <motion.img
-          src={LOGO}
-          alt="IGASHIP AFFILIATE"
+          src={settings.logoUrl || DEFAULTS.logoUrl}
+          alt={settings.siteName || DEFAULTS.siteName}
           style={{
             width: 68,
             height: 68,
@@ -1274,91 +1764,24 @@ function ReferralRedirect() {
         />
 
         <h2 style={{ margin: '0 0 12px' }}>
-          IGASHIP AFFILIATE
+          {settings.siteName || DEFAULTS.siteName}
         </h2>
 
         <p style={{ color: '#D9A16F', lineHeight: 1.7 }}>
           {message}
         </p>
-
-        <motion.div
-          style={{
-            width: 34,
-            height: 3,
-            background: '#F36A2B',
-            margin: '22px auto 0',
-            borderRadius: 10
-          }}
-          animate={{ scaleX: [0.4, 1, 0.4] }}
-          transition={{ duration: 1.2, repeat: Infinity }}
-        />
       </motion.div>
     </div>
   )
 }
 
+/* =====================================================
+   ROUTES
+===================================================== */
+
 function AnimatedRoutes() {
   const location = useLocation()
-
-  return (
-    <AnimatePresence mode="wait">
-      <motion.main
-        key={location.pathname}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -12 }}
-        transition={{ duration: 0.4, ease }}
-      >
-        <Routes location={location}>
-          {/* PUBLIC WEBSITE PAGES */}
-          <Route path="/" element={<Home />} />
-          <Route path="/how-it-works" element={<HowItWorks />} />
-          <Route path="/resources" element={<Resources />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/terms-payouts" element={<TermsPayouts />} />
-          <Route path="/contact" element={<Contact />} />
-
-          {/* AFFILIATE ACCOUNT PAGES */}
-          <Route path="/join" element={<AffiliateRegistration />} />
-          <Route path="/login" element={<AffiliateLogin />} />
-          <Route path="/forgot-password" element={<AffiliateForgotPassword />} />
-          <Route path="/reset-password" element={<AffiliateResetPassword />} />
-          <Route path="/dashboard" element={<AffiliateDashboard />} />
-
-          {/* SEPARATE ADMIN LOGIN */}
-          <Route path="/admin-login" element={<AdminLogin />} />
-
-          {/* ADMIN DASHBOARD */}
-          <Route
-            path="/admin"
-            element={<AdminDashboard />}
-          />
-
-          {/* ADMIN WEBSITE MANAGEMENT */}
-          <Route
-            path="/admin/website-settings"
-            element={<AdminWebsiteSettingsPage />}
-          />
-
-          {/* AFFILIATE REFERRAL TRACKING */}
-          <Route
-            path="/r/:affiliateCode"
-            element={<ReferralRedirect />}
-          />
-
-          {/* PAGE NOT FOUND */}
-          <Route
-            path="*"
-            element={<Placeholder title="Page Not Found" />}
-          />
-        </Routes>
-      </motion.main>
-    </AnimatePresence>
-  )
-}
-
-export default function App() {
-  const location = useLocation()
+  const { maintenance, settingsLoaded } = useSiteSettings()
 
   const isAccountPage = [
     '/join',
@@ -1372,16 +1795,117 @@ export default function App() {
   ].includes(location.pathname) ||
     location.pathname.startsWith('/r/')
 
+  if (!settingsLoaded) {
+    return (
+      <div
+        style={{
+          minHeight: '60vh',
+          display: 'grid',
+          placeItems: 'center',
+          color: '#0B203B',
+          fontWeight: 800
+        }}
+      >
+        Loading website...
+      </div>
+    )
+  }
+
+  if (maintenance && !isAccountPage) {
+    return <MaintenancePage />
+  }
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.main
+        key={location.pathname}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -12 }}
+        transition={{ duration: 0.4, ease }}
+      >
+        <Routes location={location}>
+          <Route path="/" element={<Home />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/resources" element={<Resources />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/terms-payouts" element={<TermsPayouts />} />
+          <Route path="/contact" element={<Contact />} />
+
+          <Route path="/join" element={<AffiliateRegistration />} />
+          <Route path="/login" element={<AffiliateLogin />} />
+          <Route path="/forgot-password" element={<AffiliateForgotPassword />} />
+          <Route path="/reset-password" element={<AffiliateResetPassword />} />
+          <Route path="/dashboard" element={<AffiliateDashboard />} />
+
+          <Route path="/admin-login" element={<AdminLogin />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+
+          <Route
+            path="/admin/website-settings"
+            element={<AdminWebsiteSettingsPage />}
+          />
+
+          <Route
+            path="/r/:affiliateCode"
+            element={<ReferralRedirect />}
+          />
+
+          <Route
+            path="*"
+            element={<Placeholder title="Page Not Found" />}
+          />
+        </Routes>
+      </motion.main>
+    </AnimatePresence>
+  )
+}
+
+/* =====================================================
+   MAIN APP
+===================================================== */
+
+function WebsiteLayout() {
+  const location = useLocation()
+  const { maintenance, settingsLoaded } = useSiteSettings()
+
+  const isAccountPage = [
+    '/join',
+    '/login',
+    '/forgot-password',
+    '/reset-password',
+    '/dashboard',
+    '/admin-login',
+    '/admin',
+    '/admin/website-settings'
+  ].includes(location.pathname) ||
+    location.pathname.startsWith('/r/')
+
+  const showPublicWebsite = !isAccountPage && !maintenance
+
   return (
     <>
-      <ScrollProgress />
+      {showPublicWebsite && <ScrollProgress />}
       <ScrollToTop />
 
-      {!isAccountPage && <Header />}
+      {showPublicWebsite && settingsLoaded && (
+        <>
+          <AnnouncementBar />
+          <Header />
+        </>
+      )}
 
       <AnimatedRoutes />
 
-      {!isAccountPage && <Footer />}
+      {showPublicWebsite && settingsLoaded && <Footer />}
     </>
+  )
+}
+
+export default function App() {
+  return (
+    <SiteSettingsProvider>
+      <WebsiteLayout />
+    </SiteSettingsProvider>
   )
 }
