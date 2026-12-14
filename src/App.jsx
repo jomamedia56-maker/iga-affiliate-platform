@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import {
   Routes,
@@ -32,11 +33,14 @@ import {
   CircleHelp,
   ClipboardList,
   Handshake,
-  Clock3,
-  BriefcaseBusiness,
-  CheckCircle2,
   Sparkles
 } from 'lucide-react'
+
+import {
+  AffiliateLogin,
+  AffiliateRegistration,
+  AffiliateDashboard
+} from './AccountPages.jsx'
 
 const LOGO = 'https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg'
 
@@ -300,7 +304,10 @@ function Header() {
             Login
           </Link>
 
-          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+          <motion.div
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+          >
             <Link
               to="/join"
               className="button button-orange"
@@ -319,9 +326,21 @@ function Header() {
           <AnimatePresence mode="wait">
             <motion.span
               key={open ? 'close' : 'menu'}
-              initial={{ rotate: -45, opacity: 0, scale: 0.7 }}
-              animate={{ rotate: 0, opacity: 1, scale: 1 }}
-              exit={{ rotate: 45, opacity: 0, scale: 0.7 }}
+              initial={{
+                rotate: -45,
+                opacity: 0,
+                scale: 0.7
+              }}
+              animate={{
+                rotate: 0,
+                opacity: 1,
+                scale: 1
+              }}
+              exit={{
+                rotate: 45,
+                opacity: 0,
+                scale: 0.7
+              }}
             >
               {open ? <X /> : <Menu />}
             </motion.span>
@@ -399,8 +418,14 @@ function Footer() {
 
         <div className="footer-column">
           <h4>CONTACT</h4>
-          <span><Mail size={16} /> Official email coming soon</span>
-          <span><MapPin size={16} /> Company location to be confirmed</span>
+          <span>
+            <Mail size={16} />
+            Official email coming soon
+          </span>
+          <span>
+            <MapPin size={16} />
+            Company location to be confirmed
+          </span>
         </div>
       </div>
 
@@ -445,8 +470,14 @@ function PageHero({
           </span>
 
           <motion.h1
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{
+              opacity: 0,
+              scale: 0.92
+            }}
+            animate={{
+              opacity: 1,
+              scale: 1
+            }}
             transition={{
               delay: 0.2,
               duration: 0.8,
@@ -515,7 +546,9 @@ function FeatureCard({
           scale: 1.025,
           boxShadow: '0 20px 45px rgba(6,21,45,0.12)'
         }}
-        whileTap={{ scale: 0.98 }}
+        whileTap={{
+          scale: 0.98
+        }}
         transition={spring}
       >
         <motion.div
@@ -717,7 +750,10 @@ function Home() {
             </motion.div>
 
             <motion.div
-              whileHover={{ scale: 1.04, y: -3 }}
+              whileHover={{
+                scale: 1.04,
+                y: -3
+              }}
               whileTap={{ scale: 0.97 }}
             >
               <Link
@@ -816,8 +852,14 @@ function Home() {
             </span>
 
             <motion.h2
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{
+                opacity: 0,
+                scale: 0.9
+              }}
+              whileInView={{
+                opacity: 1,
+                scale: 1
+              }}
               viewport={{ once: true }}
               transition={spring}
             >
@@ -1128,7 +1170,7 @@ function HowItWorks() {
       <section className="section section-white">
         <div className="page-container">
           <div className="timeline">
-            {steps.map(([number, title, text], i) => (
+            {steps.map(([number, title, text]) => (
               <Reveal key={number}>
                 <motion.div
                   className="timeline-item"
@@ -1503,6 +1545,7 @@ function AnimatedRoutes() {
         }}
       >
         <Routes location={location}>
+          {/* PUBLIC WEBSITE PAGES */}
           <Route path="/" element={<Home />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/resources" element={<Resources />} />
@@ -1510,26 +1553,29 @@ function AnimatedRoutes() {
           <Route path="/terms-payouts" element={<TermsPayouts />} />
           <Route path="/contact" element={<Contact />} />
 
+          {/* AFFILIATE ACCOUNT PAGES */}
           <Route
             path="/join"
-            element={<Placeholder title="Become an Affiliate" />}
+            element={<AffiliateRegistration />}
           />
 
           <Route
             path="/login"
-            element={<Placeholder title="Affiliate Login" />}
+            element={<AffiliateLogin />}
           />
 
           <Route
             path="/dashboard"
-            element={<Placeholder title="Affiliate Dashboard" />}
+            element={<AffiliateDashboard />}
           />
 
+          {/* ADMIN PAGE */}
           <Route
             path="/admin"
             element={<Placeholder title="Admin Dashboard" />}
           />
 
+          {/* PAGE NOT FOUND */}
           <Route
             path="*"
             element={<Placeholder title="Page Not Found" />}
@@ -1541,13 +1587,25 @@ function AnimatedRoutes() {
 }
 
 export default function App() {
+  const location = useLocation()
+
+  const isAccountPage = [
+    '/join',
+    '/login',
+    '/dashboard',
+    '/admin'
+  ].includes(location.pathname)
+
   return (
     <>
       <ScrollProgress />
       <ScrollToTop />
-      <Header />
+
+      {!isAccountPage && <Header />}
+
       <AnimatedRoutes />
-      <Footer />
+
+      {!isAccountPage && <Footer />}
     </>
   )
 }
