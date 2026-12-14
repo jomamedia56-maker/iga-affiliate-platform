@@ -4,7 +4,9 @@ import {
   Routes,
   Route,
   Link,
-  useLocation
+  useLocation,
+  useParams,
+  useNavigate
 } from 'react-router-dom'
 import {
   AnimatePresence,
@@ -45,6 +47,7 @@ import {
 } from './AccountPages.jsx'
 
 import AdminDashboard from './AdminPages.jsx'
+import { supabase } from './supabase.js'
 
 const LOGO = 'https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg'
 
@@ -1191,6 +1194,121 @@ function Placeholder({ title }) {
   )
 }
 
+/* REFERRAL TRACKING */
+
+function ReferralRedirect() {
+  const { affiliateCode } = useParams()
+  const navigate = useNavigate()
+  const [message, setMessage] = useState('Connecting you with an opportunity...')
+
+  useEffect(() => {
+    let active = true
+
+    async function trackReferral() {
+      try {
+        const cleanCode = (affiliateCode || '').trim()
+
+        if (!cleanCode || cleanCode.length > 30) {
+          setMessage('This referral link is not valid.')
+          return
+        }
+
+        const storageKey = 'igaship_referral_visitor'
+
+        let visitorToken = localStorage.getItem(storageKey)
+
+        if (!visitorToken) {
+          visitorToken =
+            globalThis.crypto?.randomUUID?.() ||
+            `${Date.now()}-${Math.random().toString(36).slice(2)}`
+
+          localStorage.setItem(storageKey, visitorToken)
+        }
+
+        const { error } = await supabase.rpc(
+          'record_referral_click',
+          {
+            p_affiliate_code: cleanCode,
+            p_visitor_token: visitorToken
+          }
+        )
+
+        if (error) {
+          console.error('Referral tracking failed:', error)
+          setMessage('Opening the IGA affiliate platform...')
+        }
+      } catch (error) {
+        console.error('Referral tracking error:', error)
+        setMessage('Opening the IGA affiliate platform...')
+      } finally {
+        if (active) {
+          navigate('/', { replace: true })
+        }
+      }
+    }
+
+    trackReferral()
+
+    return () => {
+      active = false
+    }
+  }, [affiliateCode, navigate])
+
+  return (
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'grid',
+        placeItems: 'center',
+        background: '#06152D',
+        color: '#fff',
+        textAlign: 'center',
+        padding: 24
+      }}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.9 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        style={{ maxWidth: 340 }}
+      >
+        <motion.img
+          src={LOGO}
+          alt="IGASHIP AFFILIATE"
+          style={{
+            width: 68,
+            height: 68,
+            objectFit: 'contain',
+            borderRadius: 8,
+            marginBottom: 22
+          }}
+          animate={{ y: [0, -5, 0] }}
+          transition={{ duration: 2.5, repeat: Infinity }}
+        />
+
+        <h2 style={{ margin: '0 0 12px' }}>
+          IGASHIP AFFILIATE
+        </h2>
+
+        <p style={{ color: '#D9A16F', lineHeight: 1.7 }}>
+          {message}
+        </p>
+
+        <motion.div
+          style={{
+            width: 34,
+            height: 3,
+            background: '#F36A2B',
+            margin: '22px auto 0',
+            borderRadius: 10
+          }}
+          animate={{ scaleX: [0.4, 1, 0.4] }}
+          transition={{ duration: 1.2, repeat: Infinity }}
+        />
+      </motion.div>
+    </div>
+  )
+}
+
 function AnimatedRoutes() {
   const location = useLocation()
 
@@ -1225,6 +1343,12 @@ function AnimatedRoutes() {
             element={<AdminDashboard />}
           />
 
+          {/* AFFILIATE REFERRAL TRACKING */}
+          <Route
+            path="/r/:affiliateCode"
+            element={<ReferralRedirect />}
+          />
+
           {/* PAGE NOT FOUND */}
           <Route
             path="*"
@@ -1246,7 +1370,8 @@ export default function App() {
     '/reset-password',
     '/dashboard',
     '/admin'
-  ].includes(location.pathname)
+  ].includes(location.pathname) ||
+    location.pathname.startsWith('/r/')
 
   return (
     <>
