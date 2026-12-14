@@ -7,10 +7,8 @@ import {
   ArrowRight, ArrowUpRight, Eye, EyeOff, LockKeyhole,
   Mail, User, Phone, Copy, Check, Wallet, MousePointerClick,
   Users, TrendingUp, Clock3, LogOut, ExternalLink,
-  ShieldCheck, CreditCard, Menu
+  ShieldCheck, CreditCard
 } from 'lucide-react'
-
-const ORANGE = '#F36A2B'
 
 function AccountShell({ children, eyebrow, title, description }) {
   return (
@@ -122,10 +120,12 @@ export function AffiliateLogin() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [notice, setNotice] = useState('')
+  const [loading, setLoading] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
-    setNotice('Signing in...')
+    setNotice('')
+    setLoading(true)
 
     try {
       const { error } = await supabase.auth.signInWithPassword({
@@ -138,6 +138,8 @@ export function AffiliateLogin() {
       window.location.href = '/dashboard'
     } catch (error) {
       setNotice(error.message || 'Unable to sign in. Please try again.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -172,11 +174,20 @@ export function AffiliateLogin() {
           <Link to="/forgot-password">Forgot password?</Link>
         </div>
 
-        <button className="account-submit" type="submit">
-          Sign In <ArrowRight size={18} />
+        <button
+          className="account-submit"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? 'Signing in...' : 'Sign In'}
+          {!loading && <ArrowRight size={18} />}
         </button>
 
-        {notice && <p className="account-notice">{notice}</p>}
+        {notice && (
+          <p className="account-notice" role="status">
+            {notice}
+          </p>
+        )}
       </form>
 
       <div className="account-switch">
@@ -242,6 +253,8 @@ export function AffiliateRegistration() {
         password: form.password,
 
         options: {
+          emailRedirectTo: `${window.location.origin}/login`,
+
           data: {
             full_name: form.fullName.trim(),
             phone: form.phone.trim(),
@@ -380,7 +393,7 @@ export function AffiliateRegistration() {
             <p>
               Open the confirmation email sent to your registered
               email address. Follow its confirmation button to verify
-              your account.
+              your account. You will then be redirected to the login page.
             </p>
           </div>
         )}
@@ -446,9 +459,16 @@ export function AffiliateDashboard() {
         <div className="dashboard-header-actions">
           <span className="dashboard-status"><i /> Affiliate portal</span>
 
-          <Link to="/login" className="dashboard-logout">
+          <button
+            type="button"
+            className="dashboard-logout"
+            onClick={async () => {
+              await supabase.auth.signOut()
+              window.location.href = '/login'
+            }}
+          >
             <LogOut size={16} /> Logout
-          </Link>
+          </button>
         </div>
       </header>
 
