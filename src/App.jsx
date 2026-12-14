@@ -45,10 +45,7 @@ import {
   Handshake,
   Sparkles,
   Phone,
-  Clock,
-  Instagram,
-  Facebook,
-  Youtube
+  Clock
 } from 'lucide-react'
 
 import {
@@ -257,9 +254,7 @@ function SiteSettingsProvider({ children }) {
     document.title =
       settings.seoTitle || settings.siteName || DEFAULTS.seoTitle
 
-    let description = document.querySelector(
-      'meta[name="description"]'
-    )
+    let description = document.querySelector('meta[name="description"]')
 
     if (!description) {
       description = document.createElement('meta')
@@ -270,9 +265,7 @@ function SiteSettingsProvider({ children }) {
     description.content =
       settings.seoDescription || DEFAULTS.seoDescription
 
-    let keywords = document.querySelector(
-      'meta[name="keywords"]'
-    )
+    let keywords = document.querySelector('meta[name="keywords"]')
 
     if (!keywords) {
       keywords = document.createElement('meta')
@@ -284,9 +277,7 @@ function SiteSettingsProvider({ children }) {
       settings.seoKeywords || DEFAULTS.seoKeywords
 
     if (settings.faviconUrl) {
-      let favicon = document.querySelector(
-        'link[rel="icon"]'
-      )
+      let favicon = document.querySelector('link[rel="icon"]')
 
       if (!favicon) {
         favicon = document.createElement('link')
@@ -300,11 +291,7 @@ function SiteSettingsProvider({ children }) {
 
   return (
     <SettingsContext.Provider
-      value={{
-        settings,
-        maintenance,
-        settingsLoaded
-      }}
+      value={{ settings, maintenance, settingsLoaded }}
     >
       {children}
     </SettingsContext.Provider>
@@ -402,6 +389,225 @@ function AnimatedLogo({ size = 43 }) {
   )
 }
 
+/* =====================================================
+   PREMIUM WEBSITE LOADER
+===================================================== */
+
+function WebsiteLoader() {
+  const { settings } = useSiteSettings()
+  const logo = settings.logoUrl || DEFAULTS.logoUrl
+
+  const pieces = [
+    { x: -70, y: -70, position: '0% 0%' },
+    { x: 70, y: -70, position: '100% 0%' },
+    { x: -70, y: 70, position: '0% 100%' },
+    { x: 70, y: 70, position: '100% 100%' }
+  ]
+
+  return (
+    <motion.div
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: 1.035 }}
+      transition={{ duration: 0.65, ease: 'easeInOut' }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 99999,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden',
+        background: '#06152D',
+        color: '#fff'
+      }}
+    >
+      <motion.div
+        style={{
+          position: 'absolute',
+          width: 280,
+          height: 280,
+          borderRadius: '50%',
+          background: 'rgba(243,106,43,0.10)',
+          filter: 'blur(75px)'
+        }}
+        animate={{
+          scale: [0.85, 1.15, 0.85],
+          opacity: [0.5, 1, 0.5]
+        }}
+        transition={{
+          duration: 3,
+          repeat: Infinity,
+          ease: 'easeInOut'
+        }}
+      />
+
+      <div
+        style={{
+          position: 'relative',
+          width: 140,
+          height: 140,
+          display: 'grid',
+          placeItems: 'center'
+        }}
+      >
+        <motion.div
+          style={{
+            position: 'absolute',
+            inset: -14,
+            borderRadius: '50%',
+            border: '1px solid rgba(243,106,43,0.35)',
+            borderTop: '2px solid #F36A2B',
+            borderRight: '2px solid #D9A16F'
+          }}
+          animate={{ rotate: 360 }}
+          transition={{
+            duration: 3,
+            repeat: Infinity,
+            ease: 'linear'
+          }}
+        />
+
+        <motion.div
+          style={{
+            position: 'absolute',
+            inset: -5,
+            borderRadius: '50%',
+            border: '1px solid rgba(217,161,111,0.2)',
+            borderBottom: '2px solid #D9A16F'
+          }}
+          animate={{ rotate: -360 }}
+          transition={{
+            duration: 4,
+            repeat: Infinity,
+            ease: 'linear'
+          }}
+        />
+
+        <div
+          style={{
+            position: 'relative',
+            width: 100,
+            height: 100,
+            filter: 'drop-shadow(0 0 16px rgba(243,106,43,0.22))'
+          }}
+        >
+          {pieces.map((piece, index) => (
+            <motion.div
+              key={index}
+              initial={{
+                x: piece.x,
+                y: piece.y,
+                rotate: index % 2 === 0 ? -35 : 35,
+                opacity: 0,
+                scale: 0.45
+              }}
+              animate={{
+                x: 0,
+                y: 0,
+                rotate: 0,
+                opacity: 1,
+                scale: 1
+              }}
+              transition={{
+                delay: 0.2 + index * 0.13,
+                type: 'spring',
+                stiffness: 125,
+                damping: 13,
+                mass: 0.8
+              }}
+              style={{
+                position: 'absolute',
+                width: '50%',
+                height: '50%',
+                left: index % 2 === 0 ? 0 : '50%',
+                top: index < 2 ? 0 : '50%',
+                backgroundImage: `url("${logo}")`,
+                backgroundSize: '200% 200%',
+                backgroundPosition: piece.position,
+                backgroundRepeat: 'no-repeat'
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.9, duration: 0.7 }}
+        style={{
+          textAlign: 'center',
+          marginTop: 38,
+          padding: '0 20px'
+        }}
+      >
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: 900,
+            letterSpacing: 3,
+            color: '#D9A16F',
+            marginBottom: 13
+          }}
+        >
+          {settings.siteName || DEFAULTS.siteName}
+        </div>
+
+        <motion.div
+          style={{
+            fontSize: 12,
+            fontWeight: 600,
+            color: '#CBD5E1',
+            letterSpacing: 1.5
+          }}
+          animate={{ opacity: [0.4, 1, 0.4] }}
+          transition={{
+            duration: 1.5,
+            repeat: Infinity
+          }}
+        >
+          PREPARING YOUR EXPERIENCE
+        </motion.div>
+      </motion.div>
+
+      <div
+        style={{
+          width: 145,
+          height: 3,
+          borderRadius: 20,
+          background: 'rgba(255,255,255,0.12)',
+          overflow: 'hidden',
+          marginTop: 25
+        }}
+      >
+        <motion.div
+          initial={{ width: '0%' }}
+          animate={{ width: '100%' }}
+          transition={{ duration: 1.8, ease: 'easeInOut' }}
+          style={{
+            height: '100%',
+            borderRadius: 20,
+            background: 'linear-gradient(90deg,#F36A2B,#D9A16F)'
+          }}
+        />
+      </div>
+
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 35,
+          fontSize: 10,
+          color: '#718096',
+          letterSpacing: 2
+        }}
+      >
+        POWERED BY IGASHIP
+      </div>
+    </motion.div>
+  )
+}
+
 function DeveloperCredit() {
   const { settings } = useSiteSettings()
 
@@ -414,7 +620,6 @@ function DeveloperCredit() {
 
 function ScrollProgress() {
   const { scrollYProgress } = useScroll()
-
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 25,
@@ -457,18 +662,15 @@ function ScrollToTop() {
 function AnnouncementBar() {
   const { settings } = useSiteSettings()
 
-  if (
-    !settings.announcementEnabled ||
-    !settings.announcementText
-  ) return null
+  if (!settings.announcementEnabled || !settings.announcementText) {
+    return null
+  }
 
   const content = (
     <div className="iga-announcement-content">
       <Sparkles size={15} />
       <span>{settings.announcementText}</span>
-      {settings.announcementLink && (
-        <ArrowUpRight size={15} />
-      )}
+      {settings.announcementLink && <ArrowUpRight size={15} />}
     </div>
   )
 
@@ -486,10 +688,7 @@ function AnnouncementBar() {
       {settings.announcementLink ? (
         <a
           href={settings.announcementLink}
-          style={{
-            color: 'inherit',
-            textDecoration: 'none'
-          }}
+          style={{ color: 'inherit', textDecoration: 'none' }}
         >
           {content}
         </a>
@@ -497,11 +696,11 @@ function AnnouncementBar() {
 
       <style>{`
         .iga-announcement-content {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 9px;
-          flex-wrap: wrap;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          gap:9px;
+          flex-wrap:wrap;
         }
       `}</style>
     </div>
@@ -557,9 +756,7 @@ function Header() {
               <Link
                 to={path}
                 onClick={() => setOpen(false)}
-                className={
-                  location.pathname === path ? 'active' : ''
-                }
+                className={location.pathname === path ? 'active' : ''}
               >
                 {label}
               </Link>
@@ -681,9 +878,7 @@ function Footer() {
             <strong>{settings.siteName || DEFAULTS.siteName}</strong>
           </div>
 
-          <p>
-            {settings.footerDescription || DEFAULTS.footerDescription}
-          </p>
+          <p>{settings.footerDescription || DEFAULTS.footerDescription}</p>
 
           {settings.showSocials && socials.length > 0 && (
             <div className="iga-footer-socials">
@@ -723,44 +918,33 @@ function Footer() {
 
           {settings.contactEmail && (
             <a href={`mailto:${settings.contactEmail}`}>
-              <Mail size={16} />
-              {settings.contactEmail}
+              <Mail size={16} /> {settings.contactEmail}
             </a>
           )}
 
           {settings.contactEmail2 && (
             <a href={`mailto:${settings.contactEmail2}`}>
-              <Mail size={16} />
-              {settings.contactEmail2}
+              <Mail size={16} /> {settings.contactEmail2}
             </a>
           )}
 
           {settings.contactPhone && (
             <a href={`tel:${settings.contactPhone}`}>
-              <Phone size={16} />
-              {settings.contactPhone}
+              <Phone size={16} /> {settings.contactPhone}
             </a>
           )}
 
           {address && (
-            <span>
-              <MapPin size={16} />
-              {address}
-            </span>
+            <span><MapPin size={16} /> {address}</span>
           )}
 
           {settings.contactOfficeHours && (
-            <span>
-              <Clock size={16} />
-              {settings.contactOfficeHours}
-            </span>
+            <span><Clock size={16} /> {settings.contactOfficeHours}</span>
           )}
 
-          {!settings.contactEmail &&
-            !settings.contactPhone &&
-            !address && (
-              <span>Contact information will be published here.</span>
-            )}
+          {!settings.contactEmail && !settings.contactPhone && !address && (
+            <span>Contact information will be published here.</span>
+          )}
         </div>
       </div>
 
@@ -774,15 +958,15 @@ function Footer() {
 
       <style>{`
         .iga-footer-socials {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 12px;
-          margin-top: 15px;
+          display:flex;
+          flex-wrap:wrap;
+          gap:12px;
+          margin-top:15px;
         }
         .iga-footer-socials a {
-          color: #D9A16F;
-          font-size: 11px;
-          text-decoration: none;
+          color:#D9A16F;
+          font-size:11px;
+          text-decoration:none;
         }
       `}</style>
     </footer>
@@ -1095,12 +1279,20 @@ function Home() {
           <div className="steps-grid">
             {steps.map((item, i) => (
               <PopOut key={item.title}>
-                <motion.div className="step-card" whileHover={{ y: -10, scale: 1.025 }} transition={spring}>
+                <motion.div
+                  className="step-card"
+                  whileHover={{ y: -10, scale: 1.025 }}
+                  transition={spring}
+                >
                   <div className="step-top">
                     <span>0{i + 1}</span>
                     <motion.div
                       animate={{ y: [0, -5, 0] }}
-                      transition={{ duration: 3, repeat: Infinity, delay: i * 0.3 }}
+                      transition={{
+                        duration: 3,
+                        repeat: Infinity,
+                        delay: i * 0.3
+                      }}
                     >
                       <item.icon size={27} />
                     </motion.div>
@@ -1264,8 +1456,14 @@ function HowItWorks() {
           <div className="timeline">
             {steps.map(([number, title, text]) => (
               <Reveal key={number}>
-                <motion.div className="timeline-item" whileHover={{ x: 7, backgroundColor: '#FAFBFD' }}>
-                  <motion.span className="timeline-number" whileHover={{ scale: 1.15, rotate: 5 }}>
+                <motion.div
+                  className="timeline-item"
+                  whileHover={{ x: 7, backgroundColor: '#FAFBFD' }}
+                >
+                  <motion.span
+                    className="timeline-number"
+                    whileHover={{ scale: 1.15, rotate: 5 }}
+                  >
                     {number}
                   </motion.span>
                   <div>
@@ -1506,7 +1704,11 @@ function Contact() {
                   <strong>Location</strong>
                   <span>{address}</span>
                   {settings.contactMapUrl && (
-                    <a href={settings.contactMapUrl} target="_blank" rel="noreferrer">
+                    <a
+                      href={settings.contactMapUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
                       View on map
                     </a>
                   )}
@@ -1776,12 +1978,26 @@ function ReferralRedirect() {
 }
 
 /* =====================================================
-   ROUTES
+   ROUTES AND INITIAL LOADING
 ===================================================== */
 
 function AnimatedRoutes() {
   const location = useLocation()
   const { maintenance, settingsLoaded } = useSiteSettings()
+  const [introComplete, setIntroComplete] = useState(false)
+
+  useEffect(() => {
+    if (!settingsLoaded) {
+      setIntroComplete(false)
+      return
+    }
+
+    const timer = setTimeout(() => {
+      setIntroComplete(true)
+    }, 2200)
+
+    return () => clearTimeout(timer)
+  }, [settingsLoaded])
 
   const isAccountPage = [
     '/join',
@@ -1795,19 +2011,11 @@ function AnimatedRoutes() {
   ].includes(location.pathname) ||
     location.pathname.startsWith('/r/')
 
-  if (!settingsLoaded) {
+  if (!settingsLoaded || !introComplete) {
     return (
-      <div
-        style={{
-          minHeight: '60vh',
-          display: 'grid',
-          placeItems: 'center',
-          color: '#0B203B',
-          fontWeight: 800
-        }}
-      >
-        Loading website...
-      </div>
+      <AnimatePresence mode="wait">
+        <WebsiteLoader key="website-loader" />
+      </AnimatePresence>
     )
   }
 
@@ -1862,7 +2070,7 @@ function AnimatedRoutes() {
 }
 
 /* =====================================================
-   MAIN APP
+   MAIN WEBSITE LAYOUT
 ===================================================== */
 
 function WebsiteLayout() {
@@ -1901,6 +2109,10 @@ function WebsiteLayout() {
     </>
   )
 }
+
+/* =====================================================
+   APP ENTRY
+===================================================== */
 
 export default function App() {
   return (
