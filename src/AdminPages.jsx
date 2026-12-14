@@ -193,7 +193,7 @@ function Status({ value }) {
     pending: ['#FFF7ED', '#C2410C'],
     rejected: ['#FEE2E2', '#B91C1C'],
     suspended: ['#FEE2E2', '#B91C1C'],
-    click: ['#E0E7FF', '#3730A3]
+    click: ['#E0E7FF', '#3730A3']
   }
 
   const pair = colors[value] || ['#E2E8F0', '#475569']
