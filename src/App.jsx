@@ -44,6 +44,8 @@ import {
   AffiliateResetPassword
 } from './AccountPages.jsx'
 
+import AdminDashboard from './AdminPages.jsx'
+
 const LOGO = 'https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -219,7 +221,7 @@ function Header() {
           <AnimatedLogo size={42} />
 
           <span>
-            <strong>IGA Affiliate</strong>
+            <strong>IGASHIP AFFILIATE</strong>
             <small>SHIP REPAIR YARD</small>
           </span>
         </Link>
@@ -308,7 +310,7 @@ function Marquee() {
     'CONNECT WITH OPPORTUNITY',
     'SHARE YOUR NETWORK',
     'TRACK YOUR REFERRALS',
-    'GROW WITH IGA AFFILIATE'
+    'GROW WITH IGASHIP AFFILIATE'
   ]
 
   return (
@@ -340,7 +342,7 @@ function Footer() {
         <div className="footer-brand">
           <div className="footer-logo">
             <AnimatedLogo size={43} />
-            <strong>IGA AFFILIATE</strong>
+            <strong>IGASHIP AFFILIATE</strong>
           </div>
 
           <p>
@@ -386,7 +388,7 @@ function Footer() {
 
         <DeveloperCredit />
 
-        <span>IGA AFFILIATE PLATFORM</span>
+        <span>IGASHIP AFFILIATE PLATFORM</span>
       </div>
     </footer>
   )
@@ -683,7 +685,7 @@ function Home() {
 
           <Reveal delay={0.15}>
             <p className="intro-copy">
-              IGA AFFILIATE provides a structured platform
+              IGASHIP AFFILIATE provides a structured platform
               for individuals to introduce potential clients
               to IGA Shipbuilding and Repair Yard Limited
               and monitor their referral activity.
@@ -791,7 +793,7 @@ function Home() {
 
             <p>
               Take the next step and become part of the
-              IGA Affiliate Programme.
+              IGASHIP Affiliate Programme.
             </p>
 
             <motion.div
@@ -826,17 +828,17 @@ function About() {
         label="ABOUT IGA"
         title="Connecting people with"
         accent="opportunities."
-        description="Learn about the IGA Affiliate platform and its role in connecting referrals with IGA Shipbuilding and Repair Yard Limited."
+        description="Learn about the IGASHIP AFFILIATE platform and its role in connecting referrals with IGA Shipbuilding and Repair Yard Limited."
       />
 
       <section className="section section-white">
         <div className="page-container split-section">
           <Reveal>
             <span className="eyebrow eyebrow-dark">WHO WE ARE</span>
-            <h2>Introducing <em>IGA Affiliate.</em></h2>
+            <h2>Introducing <em>IGASHIP AFFILIATE.</em></h2>
 
             <p>
-              IGA AFFILIATE is the referral platform of
+              IGASHIP AFFILIATE is the referral platform of
               IGA Shipbuilding and Repair Yard Limited.
             </p>
 
@@ -963,7 +965,7 @@ function Resources() {
         label="AFFILIATE RESOURCES"
         title="Helpful guides."
         accent="Useful information."
-        description="Explore resources designed to help you understand and use the IGA Affiliate platform."
+        description="Explore resources designed to help you understand and use the IGASHIP AFFILIATE platform."
       />
 
       <section className="section section-light">
@@ -1082,7 +1084,7 @@ function Contact() {
         label="CONTACT IGA"
         title="Let's start a"
         accent="conversation."
-        description="Have a question about the IGA Affiliate Programme? Send an enquiry."
+        description="Have a question about the IGASHIP AFFILIATE Programme? Send an enquiry."
       />
 
       <section className="section section-white">
@@ -1093,7 +1095,7 @@ function Contact() {
 
             <p>
               Use the enquiry form to contact the
-              IGA Affiliate team.
+              IGASHIP AFFILIATE team.
             </p>
 
             <div className="contact-detail">
@@ -1168,7 +1170,7 @@ function Placeholder({ title }) {
     <section className="section section-white placeholder-page">
       <div className="page-container">
         <PopOut>
-          <span className="eyebrow eyebrow-dark">IGA AFFILIATE</span>
+          <span className="eyebrow eyebrow-dark">IGASHIP AFFILIATE</span>
 
           <motion.h1
             initial={{ opacity: 0, y: 30, scale: 0.9 }}
@@ -1217,10 +1219,10 @@ function AnimatedRoutes() {
           <Route path="/reset-password" element={<AffiliateResetPassword />} />
           <Route path="/dashboard" element={<AffiliateDashboard />} />
 
-          {/* ADMIN PAGE */}
+          {/* ADMIN DASHBOARD */}
           <Route
             path="/admin"
-            element={<Placeholder title="Admin Dashboard" />}
+            element={<AdminDashboard />}
           />
 
           {/* PAGE NOT FOUND */}
