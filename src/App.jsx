@@ -43,7 +43,8 @@ import {
   AffiliateRegistration,
   AffiliateDashboard,
   AffiliateForgotPassword,
-  AffiliateResetPassword
+  AffiliateResetPassword,
+  AdminLogin
 } from './AccountPages.jsx'
 
 import AdminDashboard from './AdminPages.jsx'
@@ -60,28 +61,17 @@ const spring = {
 }
 
 const fadeUp = {
-  hidden: {
-    opacity: 0,
-    y: 45,
-    scale: 0.96
-  },
+  hidden: { opacity: 0, y: 45, scale: 0.96 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: {
-      duration: 0.8,
-      ease
-    }
+    transition: { duration: 0.8, ease }
   }
 }
 
 const popIn = {
-  hidden: {
-    opacity: 0,
-    scale: 0.75,
-    y: 35
-  },
+  hidden: { opacity: 0, scale: 0.75, y: 35 },
   visible: {
     opacity: 1,
     scale: 1,
@@ -222,7 +212,6 @@ function Header() {
           onClick={() => setOpen(false)}
         >
           <AnimatedLogo size={42} />
-
           <span>
             <strong>IGASHIP AFFILIATE</strong>
             <small>SHIP REPAIR YARD</small>
@@ -388,9 +377,7 @@ function Footer() {
         <span>
           © {new Date().getFullYear()} IGA Shipbuilding and Repair Yard Limited.
         </span>
-
         <DeveloperCredit />
-
         <span>IGASHIP AFFILIATE PLATFORM</span>
       </div>
     </footer>
@@ -1337,6 +1324,9 @@ function AnimatedRoutes() {
           <Route path="/reset-password" element={<AffiliateResetPassword />} />
           <Route path="/dashboard" element={<AffiliateDashboard />} />
 
+          {/* SEPARATE ADMIN LOGIN */}
+          <Route path="/admin-login" element={<AdminLogin />} />
+
           {/* ADMIN DASHBOARD */}
           <Route
             path="/admin"
@@ -1369,6 +1359,7 @@ export default function App() {
     '/forgot-password',
     '/reset-password',
     '/dashboard',
+    '/admin-login',
     '/admin'
   ].includes(location.pathname) ||
     location.pathname.startsWith('/r/')
@@ -1385,4 +1376,4 @@ export default function App() {
       {!isAccountPage && <Footer />}
     </>
   )
-}
+                    }
