@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { supabase } from './supabase.js'
 import {
@@ -8,8 +8,7 @@ import {
   Mail, User, Phone, Copy, Check, Wallet, MousePointerClick,
   Users, TrendingUp, Clock3, LogOut, ExternalLink,
   ShieldCheck, CreditCard, Menu, X, LayoutDashboard,
-  CircleDollarSign, HelpCircle, Building2, Activity,
-  Sparkles
+  CircleDollarSign, HelpCircle, Building2, Activity, Sparkles
 } from 'lucide-react'
 
 const LOGO = 'https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg'
@@ -55,7 +54,15 @@ function AccountShell({ children, eyebrow, title, description }) {
   )
 }
 
-function Field({ label, type = 'text', placeholder, value, onChange, icon: Icon, required = true }) {
+function Field({
+  label,
+  type = 'text',
+  placeholder,
+  value,
+  onChange,
+  icon: Icon,
+  required = true
+}) {
   return (
     <label className="account-field">
       <span>{label}</span>
@@ -67,7 +74,10 @@ function Field({ label, type = 'text', placeholder, value, onChange, icon: Icon,
           value={value}
           onChange={onChange}
           required={required}
-          autoComplete={type === 'email' ? 'email' : type === 'tel' ? 'tel' : 'name'}
+          autoComplete={
+            type === 'email' ? 'email' :
+            type === 'tel' ? 'tel' : 'name'
+          }
         />
       </div>
     </label>
@@ -118,18 +128,22 @@ export function AffiliateLogin() {
 
     async function checkSession() {
       const { data } = await supabase.auth.getSession()
-      if (!mounted) return
 
-      if (data?.session?.user?.email_confirmed_at) {
+      if (mounted && data?.session?.user?.email_confirmed_at) {
         setConfirmed(true)
       }
     }
 
     checkSession()
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (mounted && session?.user?.email_confirmed_at &&
-        (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (
+        mounted &&
+        session?.user?.email_confirmed_at &&
+        ['SIGNED_IN', 'INITIAL_SESSION'].includes(event)
+      ) {
         setConfirmed(true)
       }
     })
@@ -152,6 +166,7 @@ export function AffiliateLogin() {
       })
 
       if (error) throw error
+
       window.location.href = '/dashboard'
     } catch (error) {
       setNotice(error.message || 'Unable to sign in. Please try again.')
@@ -200,7 +215,9 @@ export function AffiliateLogin() {
           {!loading && <ArrowRight size={18} />}
         </button>
 
-        {notice && <p className="account-notice" role="status">{notice}</p>}
+        {notice && (
+          <p className="account-notice" role="status">{notice}</p>
+        )}
       </form>
 
       <div className="account-switch">
@@ -227,13 +244,17 @@ export function AffiliateForgotPassword() {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(
         email.trim().toLowerCase(),
-        { redirectTo: `${window.location.origin}/reset-password` }
+        {
+          redirectTo: `${window.location.origin}/reset-password`
+        }
       )
 
       if (error) throw error
 
       setSuccess(true)
-      setNotice('If an account exists for this email, a password reset link has been sent. Please check your inbox.')
+      setNotice(
+        'If an account exists for this email, a password reset link has been sent. Please check your inbox.'
+      )
     } catch (error) {
       setNotice(error.message || 'Unable to send the reset email.')
     } finally {
@@ -263,7 +284,7 @@ export function AffiliateForgotPassword() {
         </button>
 
         {notice && (
-          <p className={`account-notice ${success ? 'account-success' : ''}`} role="status">
+          <p className={`account-notice ${success ? 'account-success' : ''}`}>
             {notice}
           </p>
         )}
@@ -292,18 +313,25 @@ export function AffiliateResetPassword() {
 
     async function checkSession() {
       const { data, error } = await supabase.auth.getSession()
+
       if (!mounted) return
 
       if (error) setNotice(error.message)
       else if (data?.session) setReady(true)
-      else setNotice('This password reset link is invalid or has expired. Please request a new one.')
+      else {
+        setNotice(
+          'This password reset link is invalid or has expired. Please request a new one.'
+        )
+      }
 
       setChecking(false)
     }
 
     checkSession()
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return
 
       if (event === 'PASSWORD_RECOVERY' && session) {
@@ -334,6 +362,7 @@ export function AffiliateResetPassword() {
 
     try {
       const { error } = await supabase.auth.updateUser({ password })
+
       if (error) throw error
 
       setSuccess(true)
@@ -380,13 +409,15 @@ export function AffiliateResetPassword() {
             {!loading && <ArrowRight size={18} />}
           </button>
 
-          {notice && <p className="account-notice" role="status">{notice}</p>}
+          {notice && <p className="account-notice">{notice}</p>}
         </form>
       ) : (
-        <div className={`account-notice ${success ? 'account-success' : ''}`} role="status">
+        <div className={`account-notice ${success ? 'account-success' : ''}`}>
           {notice}
           {success && <p>Redirecting you to the login page...</p>}
-          {!success && <p><Link to="/forgot-password">Request another reset link</Link></p>}
+          {!success && (
+            <p><Link to="/forgot-password">Request another reset link</Link></p>
+          )}
         </div>
       )}
 
@@ -462,10 +493,14 @@ export function AffiliateRegistration() {
         throw new Error('Registration could not be completed. Please try again.')
       }
 
-      if (data.session) await supabase.auth.signOut()
+      if (data.session) {
+        await supabase.auth.signOut()
+      }
 
       setSuccess(true)
-      setNotice('Your registration was received. Please check your email and confirm your email address before signing in.')
+      setNotice(
+        'Your registration was received. Please check your email and confirm your email address before signing in.'
+      )
 
       setForm(previous => ({
         ...previous,
@@ -543,7 +578,8 @@ export function AffiliateRegistration() {
             onChange={e => update('accepted', e.target.checked)}
           />
           <span>
-            I have read and agree to the <Link to="/terms-payouts">Terms & Payouts</Link> of the IGASHIP Affiliate Programme.
+            I have read and agree to the{' '}
+            <Link to="/terms-payouts">Terms & Payouts</Link> of the IGASHIP Affiliate Programme.
           </span>
         </label>
 
@@ -553,7 +589,7 @@ export function AffiliateRegistration() {
         </button>
 
         {notice && (
-          <p className={`account-notice ${success ? 'account-success' : ''}`} role="status">
+          <p className={`account-notice ${success ? 'account-success' : ''}`}>
             {notice}
           </p>
         )}
@@ -603,6 +639,8 @@ const menuItems = [
   { label: 'Payouts', icon: Wallet, target: 'payouts' }
 ]
 
+/* AFFILIATE DASHBOARD */
+
 export function AffiliateDashboard() {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
@@ -618,13 +656,15 @@ export function AffiliateDashboard() {
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
     let mounted = true
 
     async function loadDashboard() {
       try {
-        const { data: authData, error: authError } = await supabase.auth.getUser()
+        const { data: authData, error: authError } =
+          await supabase.auth.getUser()
 
         if (authError || !authData?.user) {
           window.location.href = '/login'
@@ -636,10 +676,7 @@ export function AffiliateDashboard() {
         if (!mounted) return
         setUser(currentUser)
 
-        const [
-          profileResult,
-          affiliateResult
-        ] = await Promise.all([
+        const [profileResult, affiliateResult] = await Promise.all([
           supabase.from('profiles')
             .select('full_name, role')
             .eq('id', currentUser.id)
@@ -650,6 +687,9 @@ export function AffiliateDashboard() {
             .eq('user_id', currentUser.id)
             .maybeSingle()
         ])
+
+        if (profileResult.error) throw profileResult.error
+        if (affiliateResult.error) throw affiliateResult.error
 
         if (!mounted) return
 
@@ -664,10 +704,7 @@ export function AffiliateDashboard() {
             conversionsResult,
             commissionsResult
           ] = await Promise.all([
-            supabase.from('referrals')
-              .select('id', { count: 'exact', head: true })
-              .eq('affiliate_id', affiliateId)
-              .eq('referral_status', 'click'),
+            supabase.rpc('get_my_referral_click_count'),
 
             supabase.from('referrals')
               .select('id', { count: 'exact', head: true })
@@ -679,12 +716,16 @@ export function AffiliateDashboard() {
               .eq('affiliate_id', affiliateId)
           ])
 
+          if (clicksResult.error) throw clicksResult.error
+          if (conversionsResult.error) throw conversionsResult.error
+          if (commissionsResult.error) throw commissionsResult.error
+
           if (!mounted) return
 
           const commissions = commissionsResult.data || []
 
           setStats({
-            clicks: clicksResult.count || 0,
+            clicks: Number(clicksResult.data || 0),
             conversions: conversionsResult.count || 0,
 
             pending: commissions
@@ -698,6 +739,7 @@ export function AffiliateDashboard() {
         }
       } catch (error) {
         console.error('Dashboard loading error:', error)
+        if (mounted) setLoadError(error.message || 'Unable to load dashboard data.')
       } finally {
         if (mounted) setLoading(false)
       }
@@ -719,11 +761,13 @@ export function AffiliateDashboard() {
   const firstName = fullName.trim().split(/\s+/)[0]
   const affiliateStatus = affiliate?.status || 'pending'
 
-  // Referral tracking has not yet been connected.
-  const referralLink = ''
+  // Automatically uses the domain currently hosting the website.
+  const referralLink = affiliate?.affiliate_code
+    ? `${window.location.origin}/r/${encodeURIComponent(affiliate.affiliate_code)}`
+    : ''
 
   async function copyReferral() {
-    if (!referralLink) return
+    if (!referralLink || affiliateStatus !== 'active') return
 
     try {
       await navigator.clipboard.writeText(referralLink)
@@ -743,7 +787,6 @@ export function AffiliateDashboard() {
     document.getElementById(target)?.scrollIntoView({
       behavior: 'smooth'
     })
-
     setSidebarOpen(false)
   }
 
@@ -764,7 +807,6 @@ export function AffiliateDashboard() {
       <aside className={`dashboard-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <Link to="/" className="dashboard-side-brand">
           <img src={LOGO} alt="IGASHIP AFFILIATE logo" />
-
           <span>
             <strong>IGASHIP AFFILIATE</strong>
             <small>PARTNER PORTAL</small>
@@ -787,7 +829,6 @@ export function AffiliateDashboard() {
           <div className="sidebar-avatar">
             {firstName.charAt(0).toUpperCase()}
           </div>
-
           <div>
             <strong>{fullName}</strong>
             <small>Affiliate Partner</small>
@@ -811,7 +852,9 @@ export function AffiliateDashboard() {
               >
                 <Icon size={18} />
                 {item.label}
-                {item.target === 'overview' && <span className="side-active-dot" />}
+                {item.target === 'overview' && (
+                  <span className="side-active-dot" />
+                )}
               </motion.button>
             )
           })}
@@ -823,7 +866,6 @@ export function AffiliateDashboard() {
           <Link to="/contact">
             <HelpCircle size={18} /> Help & Support
           </Link>
-
           <Link to="/">
             <Building2 size={18} /> Main Website
           </Link>
@@ -872,7 +914,6 @@ export function AffiliateDashboard() {
             <span className="dashboard-live-status">
               <i /> Portal active
             </span>
-
             <div className="dashboard-topbar-avatar">
               {firstName.charAt(0).toUpperCase()}
             </div>
@@ -925,21 +966,24 @@ export function AffiliateDashboard() {
               transition={{ delay: .35 }}
             >
               <ShieldCheck size={22} />
-
               <span>
                 <small>YOUR AFFILIATE ID</small>
-
                 <strong>
                   {affiliate?.affiliate_code ||
                     (loading ? 'Loading...' : 'Pending assignment')}
                 </strong>
-
                 <em className={`affiliate-status status-${affiliateStatus}`}>
                   {affiliateStatus.replace('_', ' ')}
                 </em>
               </span>
             </motion.div>
           </motion.section>
+
+          {loadError && (
+            <div className="account-notice" role="alert">
+              {loadError}
+            </div>
+          )}
 
           <motion.section
             className="referral-panel"
@@ -965,15 +1009,16 @@ export function AffiliateDashboard() {
 
             <div className="referral-copy-row">
               <div className="referral-url">
-                {affiliate?.affiliate_code
-                  ? 'Your unique referral link will be available when referral tracking is enabled.'
-                  : 'Your referral link will appear here after your account is activated.'}
+                {referralLink ||
+                  (loading
+                    ? 'Loading your referral link...'
+                    : 'Your referral link will appear here after your affiliate account is created.')}
               </div>
 
               <button
                 type="button"
                 onClick={copyReferral}
-                disabled={!referralLink}
+                disabled={!referralLink || affiliateStatus !== 'active'}
               >
                 {copied ? <Check size={17} /> : <Copy size={17} />}
                 {copied ? 'Copied' : 'Copy link'}
@@ -982,8 +1027,14 @@ export function AffiliateDashboard() {
 
             <div className="referral-footnote">
               <Clock3 size={15} />
-              Referral tracking availability depends on programme activation.
+              Your link automatically uses the domain currently hosting this website.
             </div>
+
+            {affiliateStatus !== 'active' && (
+              <p className="account-notice">
+                Your referral link can be copied when your affiliate account is active.
+              </p>
+            )}
           </motion.section>
 
           <section className="dashboard-metrics" id="commissions">
@@ -1006,7 +1057,7 @@ export function AffiliateDashboard() {
             <Metric
               index={2}
               icon={Wallet}
-              label="Pending commissions"
+              label="Unpaid commissions"
               value={loading ? '—' : stats.pending.toLocaleString()}
               detail="Pending and approved amounts"
             />
@@ -1093,13 +1144,82 @@ export function AffiliateDashboard() {
             <span>
               © {new Date().getFullYear()} IGA Shipbuilding and Repair Yard Limited.
             </span>
-
             <span>
               Developed By <strong>Joma’s Media</strong>
             </span>
           </footer>
         </div>
       </section>
+    </main>
+  )
+}
+
+/* REFERRAL REDIRECT AND CLICK TRACKING */
+
+export function ReferralRedirect() {
+  const { affiliateCode } = useParams()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    let active = true
+
+    async function trackReferral() {
+      try {
+        let visitorToken = localStorage.getItem('igaship_referral_visitor')
+
+        if (!visitorToken) {
+          visitorToken =
+            typeof crypto !== 'undefined' && crypto.randomUUID
+              ? crypto.randomUUID()
+              : `visitor-${Date.now()}-${Math.random().toString(36).slice(2)}`
+
+          localStorage.setItem('igaship_referral_visitor', visitorToken)
+        }
+
+        const { error } = await supabase.rpc('record_referral_click', {
+          p_affiliate_code: affiliateCode || '',
+          p_visitor_token: visitorToken
+        })
+
+        if (error) {
+          console.error('Referral tracking error:', error)
+        }
+      } catch (error) {
+        console.error('Referral tracking error:', error)
+      } finally {
+        if (active) {
+          navigate('/', { replace: true })
+        }
+      }
+    }
+
+    trackReferral()
+
+    return () => {
+      active = false
+    }
+  }, [affiliateCode, navigate])
+
+  return (
+    <main className="account-page">
+      <div className="account-background" />
+      <div
+        className="account-card"
+        style={{ textAlign: 'center', maxWidth: 480 }}
+      >
+        <img
+          src={LOGO}
+          alt="IGASHIP AFFILIATE"
+          style={{
+            width: 64,
+            height: 64,
+            objectFit: 'contain',
+            marginBottom: 20
+          }}
+        />
+        <h1 style={{ color: '#0B203B' }}>IGASHIP AFFILIATE</h1>
+        <p>Connecting you to IGA...</p>
+      </div>
     </main>
   )
 }
