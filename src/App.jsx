@@ -39,7 +39,9 @@ import {
 import {
   AffiliateLogin,
   AffiliateRegistration,
-  AffiliateDashboard
+  AffiliateDashboard,
+  AffiliateForgotPassword,
+  AffiliateResetPassword
 } from './AccountPages.jsx'
 
 const LOGO = 'https://ik.imagekit.io/74xswq0gzg/IMG-20261213-WA0050.jpg'
@@ -87,21 +89,14 @@ const popIn = {
   }
 }
 
-function Reveal({
-  children,
-  className = '',
-  delay = 0
-}) {
+function Reveal({ children, className = '', delay = 0 }) {
   return (
     <motion.div
       className={className}
       variants={fadeUp}
       initial="hidden"
       whileInView="visible"
-      viewport={{
-        once: true,
-        amount: 0.15
-      }}
+      viewport={{ once: true, amount: 0.15 }}
       transition={{ delay }}
     >
       {children}
@@ -109,21 +104,14 @@ function Reveal({
   )
 }
 
-function PopOut({
-  children,
-  className = '',
-  delay = 0
-}) {
+function PopOut({ children, className = '', delay = 0 }) {
   return (
     <motion.div
       className={className}
       variants={popIn}
       initial="hidden"
       whileInView="visible"
-      viewport={{
-        once: true,
-        amount: 0.2
-      }}
+      viewport={{ once: true, amount: 0.2 }}
       transition={{ delay }}
     >
       {children}
@@ -144,18 +132,13 @@ function AnimatedLogo({ size = 43 }) {
         borderRadius: 6,
         flexShrink: 0
       }}
-      animate={{
-        y: [0, -3, 0]
-      }}
+      animate={{ y: [0, -3, 0] }}
       transition={{
         duration: 4,
         repeat: Infinity,
         ease: 'easeInOut'
       }}
-      whileHover={{
-        scale: 1.08,
-        rotate: 4
-      }}
+      whileHover={{ scale: 1.08, rotate: 4 }}
     />
   )
 }
@@ -223,18 +206,9 @@ function Header() {
   return (
     <motion.header
       className="site-header"
-      initial={{
-        y: -70,
-        opacity: 0
-      }}
-      animate={{
-        y: 0,
-        opacity: 1
-      }}
-      transition={{
-        duration: 0.75,
-        ease
-      }}
+      initial={{ y: -70, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.75, ease }}
     >
       <div className="nav-container">
         <Link
@@ -254,25 +228,15 @@ function Header() {
           {links.map(([label, path], i) => (
             <motion.div
               key={path}
-              initial={{
-                opacity: 0,
-                y: -8
-              }}
-              animate={{
-                opacity: 1,
-                y: 0
-              }}
-              transition={{
-                delay: i * 0.04
-              }}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.04 }}
             >
               <Link
                 to={path}
                 onClick={() => setOpen(false)}
                 className={
-                  location.pathname === path
-                    ? 'active'
-                    : ''
+                  location.pathname === path ? 'active' : ''
                 }
               >
                 {label}
@@ -326,21 +290,9 @@ function Header() {
           <AnimatePresence mode="wait">
             <motion.span
               key={open ? 'close' : 'menu'}
-              initial={{
-                rotate: -45,
-                opacity: 0,
-                scale: 0.7
-              }}
-              animate={{
-                rotate: 0,
-                opacity: 1,
-                scale: 1
-              }}
-              exit={{
-                rotate: 45,
-                opacity: 0,
-                scale: 0.7
-              }}
+              initial={{ rotate: -45, opacity: 0, scale: 0.7 }}
+              animate={{ rotate: 0, opacity: 1, scale: 1 }}
+              exit={{ rotate: 45, opacity: 0, scale: 0.7 }}
             >
               {open ? <X /> : <Menu />}
             </motion.span>
@@ -363,9 +315,7 @@ function Marquee() {
     <div className="marquee">
       <motion.div
         className="marquee-track"
-        animate={{
-          x: ['0%', '-50%']
-        }}
+        animate={{ x: ['0%', '-50%'] }}
         transition={{
           duration: 32,
           ease: 'linear',
@@ -442,47 +392,23 @@ function Footer() {
   )
 }
 
-function PageHero({
-  label,
-  title,
-  accent,
-  description
-}) {
+function PageHero({ label, title, accent, description }) {
   return (
     <section className="inner-hero">
       <div className="page-container">
         <motion.div
-          initial={{
-            opacity: 0,
-            x: -35
-          }}
-          animate={{
-            opacity: 1,
-            x: 0
-          }}
-          transition={{
-            duration: 0.8,
-            ease
-          }}
+          initial={{ opacity: 0, x: -35 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, ease }}
         >
           <span className="eyebrow">
             <span /> {label}
           </span>
 
           <motion.h1
-            initial={{
-              opacity: 0,
-              scale: 0.92
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1
-            }}
-            transition={{
-              delay: 0.2,
-              duration: 0.8,
-              ease
-            }}
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2, duration: 0.8, ease }}
           >
             {title} <em>{accent}</em>
           </motion.h1>
@@ -494,34 +420,16 @@ function PageHero({
   )
 }
 
-function SectionHeading({
-  label,
-  title,
-  accent,
-  description
-}) {
+function SectionHeading({ label, title, accent, description }) {
   return (
     <Reveal className="section-heading">
-      <span className="eyebrow eyebrow-dark">
-        {label}
-      </span>
+      <span className="eyebrow eyebrow-dark">{label}</span>
 
       <motion.h2
-        initial={{
-          opacity: 0,
-          y: 25,
-          scale: 0.94
-        }}
-        whileInView={{
-          opacity: 1,
-          y: 0,
-          scale: 1
-        }}
+        initial={{ opacity: 0, y: 25, scale: 0.94 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true }}
-        transition={{
-          duration: 0.75,
-          ease
-        }}
+        transition={{ duration: 0.75, ease }}
       >
         {title} <em>{accent}</em>
       </motion.h2>
@@ -531,12 +439,7 @@ function SectionHeading({
   )
 }
 
-function FeatureCard({
-  icon: Icon,
-  title,
-  text,
-  number
-}) {
+function FeatureCard({ icon: Icon, title, text, number }) {
   return (
     <PopOut>
       <motion.div
@@ -546,26 +449,19 @@ function FeatureCard({
           scale: 1.025,
           boxShadow: '0 20px 45px rgba(6,21,45,0.12)'
         }}
-        whileTap={{
-          scale: 0.98
-        }}
+        whileTap={{ scale: 0.98 }}
         transition={spring}
       >
         <motion.div
           className="feature-icon"
-          whileHover={{
-            rotate: -10,
-            scale: 1.13
-          }}
+          whileHover={{ rotate: -10, scale: 1.13 }}
           transition={spring}
         >
           <Icon size={24} />
         </motion.div>
 
         {number && (
-          <span className="feature-number">
-            {number}
-          </span>
+          <span className="feature-number">{number}</span>
         )}
 
         <h3>{title}</h3>
@@ -632,60 +528,27 @@ function Home() {
 
         <div className="hero-content page-container">
           <motion.div
-            style={{
-              width: 53,
-              height: 53,
-              marginBottom: 25
-            }}
-            initial={{
-              opacity: 0,
-              scale: 0.5,
-              rotate: -15
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              rotate: 0
-            }}
-            transition={{
-              duration: 0.9,
-              type: 'spring'
-            }}
+            style={{ width: 53, height: 53, marginBottom: 25 }}
+            initial={{ opacity: 0, scale: 0.5, rotate: -15 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.9, type: 'spring' }}
           >
             <AnimatedLogo size={53} />
           </motion.div>
 
           <motion.span
             className="eyebrow"
-            initial={{
-              opacity: 0,
-              x: -30
-            }}
-            animate={{
-              opacity: 1,
-              x: 0
-            }}
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2 }}
           >
             <span /> OFFICIAL AFFILIATE PROGRAMME
           </motion.span>
 
           <motion.h1
-            initial={{
-              opacity: 0,
-              y: 55,
-              scale: 0.9
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1
-            }}
-            transition={{
-              duration: 1,
-              delay: 0.3,
-              ease
-            }}
+            initial={{ opacity: 0, y: 55, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 1, delay: 0.3, ease }}
           >
             Connect. Refer.
             <br />
@@ -697,24 +560,15 @@ function Home() {
                   '0 0 0px rgba(243,106,43,0)'
                 ]
               }}
-              transition={{
-                duration: 4,
-                repeat: Infinity
-              }}
+              transition={{ duration: 4, repeat: Infinity }}
             >
               Earn. Grow.
             </motion.em>
           </motion.h1>
 
           <motion.p
-            initial={{
-              opacity: 0,
-              y: 25
-            }}
-            animate={{
-              opacity: 1,
-              y: 0
-            }}
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
           >
             Build your network, introduce potential clients
@@ -724,21 +578,12 @@ function Home() {
 
           <motion.div
             className="hero-buttons"
-            initial={{
-              opacity: 0,
-              y: 25
-            }}
-            animate={{
-              opacity: 1,
-              y: 0
-            }}
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8 }}
           >
             <motion.div
-              whileHover={{
-                scale: 1.055,
-                y: -4
-              }}
+              whileHover={{ scale: 1.055, y: -4 }}
               whileTap={{ scale: 0.96 }}
             >
               <Link
@@ -750,10 +595,7 @@ function Home() {
             </motion.div>
 
             <motion.div
-              whileHover={{
-                scale: 1.04,
-                y: -3
-              }}
+              whileHover={{ scale: 1.04, y: -3 }}
               whileTap={{ scale: 0.97 }}
             >
               <Link
@@ -767,9 +609,7 @@ function Home() {
 
           <motion.div
             className="hero-trust"
-            animate={{
-              y: [0, -5, 0]
-            }}
+            animate={{ y: [0, -5, 0] }}
             transition={{
               duration: 3,
               repeat: Infinity,
@@ -794,14 +634,8 @@ function Home() {
             top: '18%',
             color: 'rgba(255,255,255,.16)'
           }}
-          animate={{
-            y: [0, 20, 0],
-            rotate: [0, 12, 0]
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity
-          }}
+          animate={{ y: [0, 20, 0], rotate: [0, 12, 0] }}
+          transition={{ duration: 8, repeat: Infinity }}
         >
           <Anchor size={65} strokeWidth={0.8} />
         </motion.div>
@@ -818,25 +652,11 @@ function Home() {
         ].map(([Icon, label], i) => (
           <motion.div
             key={label}
-            initial={{
-              opacity: 0,
-              y: 25,
-              scale: 0.9
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-              scale: 1
-            }}
+            initial={{ opacity: 0, y: 25, scale: 0.9 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true }}
-            transition={{
-              delay: i * 0.12,
-              ...spring
-            }}
-            whileHover={{
-              y: -7,
-              scale: 1.05
-            }}
+            transition={{ delay: i * 0.12, ...spring }}
+            whileHover={{ y: -7, scale: 1.05 }}
           >
             <Icon />
             <span>{label}</span>
@@ -852,14 +672,8 @@ function Home() {
             </span>
 
             <motion.h2
-              initial={{
-                opacity: 0,
-                scale: 0.9
-              }}
-              whileInView={{
-                opacity: 1,
-                scale: 1
-              }}
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={spring}
             >
@@ -919,18 +733,13 @@ function Home() {
               <PopOut key={item.title}>
                 <motion.div
                   className="step-card"
-                  whileHover={{
-                    y: -10,
-                    scale: 1.025
-                  }}
+                  whileHover={{ y: -10, scale: 1.025 }}
                   transition={spring}
                 >
                   <div className="step-top">
                     <span>0{i + 1}</span>
                     <motion.div
-                      animate={{
-                        y: [0, -5, 0]
-                      }}
+                      animate={{ y: [0, -5, 0] }}
                       transition={{
                         duration: 3,
                         repeat: Infinity,
@@ -963,18 +772,9 @@ function Home() {
         <div className="page-container cta-content">
           <Reveal>
             <motion.div
-              animate={{
-                y: [0, -5, 0],
-                rotate: [0, 3, 0]
-              }}
-              transition={{
-                duration: 4,
-                repeat: Infinity
-              }}
-              style={{
-                display: 'inline-flex',
-                color: '#D9A16F'
-              }}
+              animate={{ y: [0, -5, 0], rotate: [0, 3, 0] }}
+              transition={{ duration: 4, repeat: Infinity }}
+              style={{ display: 'inline-flex', color: '#D9A16F' }}
             >
               <Sparkles size={30} />
             </motion.div>
@@ -995,10 +795,7 @@ function Home() {
             </p>
 
             <motion.div
-              whileHover={{
-                scale: 1.06,
-                y: -4
-              }}
+              whileHover={{ scale: 1.06, y: -4 }}
               whileTap={{ scale: 0.96 }}
             >
               <Link
@@ -1017,26 +814,10 @@ function Home() {
 
 function About() {
   const items = [
-    [
-      Handshake,
-      'Connections',
-      'Introduce prospective clients to IGA.'
-    ],
-    [
-      ShieldCheck,
-      'Transparency',
-      'Keep referral and commission records organised.'
-    ],
-    [
-      TrendingUp,
-      'Performance',
-      'Monitor your activity and referral progress.'
-    ],
-    [
-      Wallet,
-      'Payout Management',
-      'Submit and follow payout requests.'
-    ]
+    [Handshake, 'Connections', 'Introduce prospective clients to IGA.'],
+    [ShieldCheck, 'Transparency', 'Keep referral and commission records organised.'],
+    [TrendingUp, 'Performance', 'Monitor your activity and referral progress.'],
+    [Wallet, 'Payout Management', 'Submit and follow payout requests.']
   ]
 
   return (
@@ -1051,10 +832,7 @@ function About() {
       <section className="section section-white">
         <div className="page-container split-section">
           <Reveal>
-            <span className="eyebrow eyebrow-dark">
-              WHO WE ARE
-            </span>
-
+            <span className="eyebrow eyebrow-dark">WHO WE ARE</span>
             <h2>Introducing <em>IGA Affiliate.</em></h2>
 
             <p>
@@ -1072,28 +850,17 @@ function About() {
           <PopOut>
             <motion.div
               className="about-visual"
-              whileHover={{
-                scale: 1.025
-              }}
+              whileHover={{ scale: 1.025 }}
             >
               <motion.div
-                animate={{
-                  y: [0, -12, 0],
-                  rotate: [0, 3, 0]
-                }}
-                transition={{
-                  duration: 5,
-                  repeat: Infinity
-                }}
+                animate={{ y: [0, -12, 0], rotate: [0, 3, 0] }}
+                transition={{ duration: 5, repeat: Infinity }}
               >
                 <Ship size={70} strokeWidth={1.1} />
               </motion.div>
 
               <span>IGA SHIPBUILDING & REPAIR YARD</span>
-
-              <strong>
-                Connections create opportunities.
-              </strong>
+              <strong>Connections create opportunities.</strong>
             </motion.div>
           </PopOut>
         </div>
@@ -1126,36 +893,12 @@ function About() {
 
 function HowItWorks() {
   const steps = [
-    [
-      '01',
-      'Become an Affiliate',
-      'Create your affiliate account and submit the required registration information.'
-    ],
-    [
-      '02',
-      'Receive Your Referral Link',
-      'Access your unique referral link from your affiliate dashboard.'
-    ],
-    [
-      '03',
-      'Share Your Link',
-      'Introduce prospective clients to IGA through your referral link.'
-    ],
-    [
-      '04',
-      'Track Your Referrals',
-      'Monitor referral activity and conversion updates in your dashboard.'
-    ],
-    [
-      '05',
-      'Monitor Commissions',
-      'View qualifying commission records according to the programme terms.'
-    ],
-    [
-      '06',
-      'Request a Payout',
-      'Submit a payout request through your dashboard for administrative review.'
-    ]
+    ['01', 'Become an Affiliate', 'Create your affiliate account and submit the required registration information.'],
+    ['02', 'Receive Your Referral Link', 'Access your unique referral link from your affiliate dashboard.'],
+    ['03', 'Share Your Link', 'Introduce prospective clients to IGA through your referral link.'],
+    ['04', 'Track Your Referrals', 'Monitor referral activity and conversion updates in your dashboard.'],
+    ['05', 'Monitor Commissions', 'View qualifying commission records according to the programme terms.'],
+    ['06', 'Request a Payout', 'Submit a payout request through your dashboard for administrative review.']
   ]
 
   return (
@@ -1174,17 +917,11 @@ function HowItWorks() {
               <Reveal key={number}>
                 <motion.div
                   className="timeline-item"
-                  whileHover={{
-                    x: 7,
-                    backgroundColor: '#FAFBFD'
-                  }}
+                  whileHover={{ x: 7, backgroundColor: '#FAFBFD' }}
                 >
                   <motion.span
                     className="timeline-number"
-                    whileHover={{
-                      scale: 1.15,
-                      rotate: 5
-                    }}
+                    whileHover={{ scale: 1.15, rotate: 5 }}
                   >
                     {number}
                   </motion.span>
@@ -1214,26 +951,10 @@ function HowItWorks() {
 
 function Resources() {
   const resources = [
-    [
-      BookOpen,
-      'Affiliate Getting Started Guide',
-      'Learn about creating an account, accessing your referral link and navigating your affiliate dashboard.'
-    ],
-    [
-      ClipboardList,
-      'Referral Tracking Guide',
-      'Understand how to monitor referral activity and review the status of your referrals.'
-    ],
-    [
-      Wallet,
-      'Commission and Payout Guide',
-      'Learn where to view commission records and how to submit a payout request.'
-    ],
-    [
-      CircleHelp,
-      'Frequently Asked Questions',
-      'Find answers to common questions about using the affiliate platform.'
-    ]
+    [BookOpen, 'Affiliate Getting Started Guide', 'Learn about creating an account, accessing your referral link and navigating your affiliate dashboard.'],
+    [ClipboardList, 'Referral Tracking Guide', 'Understand how to monitor referral activity and review the status of your referrals.'],
+    [Wallet, 'Commission and Payout Guide', 'Learn where to view commission records and how to submit a payout request.'],
+    [CircleHelp, 'Frequently Asked Questions', 'Find answers to common questions about using the affiliate platform.']
   ]
 
   return (
@@ -1280,30 +1001,12 @@ function Resources() {
 
 function TermsPayouts() {
   const topics = [
-    [
-      'Affiliate Registration',
-      'Affiliate participation requires registration and acceptance of the programme conditions.'
-    ],
-    [
-      'Referral Attribution',
-      'Referrals are tracked through the affiliate referral system. Referral eligibility and attribution are subject to programme rules.'
-    ],
-    [
-      'Commission Calculation',
-      'Commission rates and qualifying conditions are determined by the programme settings.'
-    ],
-    [
-      'Payout Requests',
-      'Affiliates can submit payout requests through their account. Requests are subject to administrative review and approval.'
-    ],
-    [
-      'Payout Status',
-      'Payout requests may be shown as pending, approved, rejected or paid as their status changes.'
-    ],
-    [
-      'Account Integrity',
-      'Affiliates are expected to provide accurate information and use the platform responsibly.'
-    ]
+    ['Affiliate Registration', 'Affiliate participation requires registration and acceptance of the programme conditions.'],
+    ['Referral Attribution', 'Referrals are tracked through the affiliate referral system. Referral eligibility and attribution are subject to programme rules.'],
+    ['Commission Calculation', 'Commission rates and qualifying conditions are determined by the programme settings.'],
+    ['Payout Requests', 'Affiliates can submit payout requests through their account. Requests are subject to administrative review and approval.'],
+    ['Payout Status', 'Payout requests may be shown as pending, approved, rejected or paid as their status changes.'],
+    ['Account Integrity', 'Affiliates are expected to provide accurate information and use the platform responsibly.']
   ]
 
   return (
@@ -1331,9 +1034,7 @@ function TermsPayouts() {
                   className="timeline-item"
                   whileHover={{ x: 6 }}
                 >
-                  <span className="timeline-number">
-                    0{i + 1}
-                  </span>
+                  <span className="timeline-number">0{i + 1}</span>
 
                   <div>
                     <h3>{title}</h3>
@@ -1387,10 +1088,7 @@ function Contact() {
       <section className="section section-white">
         <div className="page-container contact-grid">
           <Reveal>
-            <span className="eyebrow eyebrow-dark">
-              GET IN TOUCH
-            </span>
-
+            <span className="eyebrow eyebrow-dark">GET IN TOUCH</span>
             <h2>We're here to help.</h2>
 
             <p>
@@ -1416,33 +1114,20 @@ function Contact() {
           </Reveal>
 
           <PopOut>
-            <form
-              className="contact-form"
-              onSubmit={submit}
-            >
+            <form className="contact-form" onSubmit={submit}>
               <label>
                 Your name
-                <input
-                  required
-                  placeholder="Enter your name"
-                />
+                <input required placeholder="Enter your name" />
               </label>
 
               <label>
                 Email address
-                <input
-                  required
-                  type="email"
-                  placeholder="you@example.com"
-                />
+                <input required type="email" placeholder="you@example.com" />
               </label>
 
               <label>
                 Subject
-                <input
-                  required
-                  placeholder="How can we help?"
-                />
+                <input required placeholder="How can we help?" />
               </label>
 
               <label>
@@ -1457,10 +1142,7 @@ function Contact() {
               <motion.button
                 className="button button-orange"
                 type="submit"
-                whileHover={{
-                  scale: 1.04,
-                  y: -3
-                }}
+                whileHover={{ scale: 1.04, y: -3 }}
                 whileTap={{ scale: 0.97 }}
               >
                 Submit Enquiry <Send size={17} />
@@ -1486,21 +1168,11 @@ function Placeholder({ title }) {
     <section className="section section-white placeholder-page">
       <div className="page-container">
         <PopOut>
-          <span className="eyebrow eyebrow-dark">
-            IGA AFFILIATE
-          </span>
+          <span className="eyebrow eyebrow-dark">IGA AFFILIATE</span>
 
           <motion.h1
-            initial={{
-              opacity: 0,
-              y: 30,
-              scale: 0.9
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1
-            }}
+            initial={{ opacity: 0, y: 30, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={spring}
           >
             {title}
@@ -1508,10 +1180,7 @@ function Placeholder({ title }) {
 
           <p>This section is being prepared.</p>
 
-          <Link
-            to="/"
-            className="button button-orange"
-          >
+          <Link to="/" className="button button-orange">
             Return Home <ArrowRight size={17} />
           </Link>
         </PopOut>
@@ -1527,22 +1196,10 @@ function AnimatedRoutes() {
     <AnimatePresence mode="wait">
       <motion.main
         key={location.pathname}
-        initial={{
-          opacity: 0,
-          y: 20
-        }}
-        animate={{
-          opacity: 1,
-          y: 0
-        }}
-        exit={{
-          opacity: 0,
-          y: -12
-        }}
-        transition={{
-          duration: 0.4,
-          ease
-        }}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -12 }}
+        transition={{ duration: 0.4, ease }}
       >
         <Routes location={location}>
           {/* PUBLIC WEBSITE PAGES */}
@@ -1554,20 +1211,11 @@ function AnimatedRoutes() {
           <Route path="/contact" element={<Contact />} />
 
           {/* AFFILIATE ACCOUNT PAGES */}
-          <Route
-            path="/join"
-            element={<AffiliateRegistration />}
-          />
-
-          <Route
-            path="/login"
-            element={<AffiliateLogin />}
-          />
-
-          <Route
-            path="/dashboard"
-            element={<AffiliateDashboard />}
-          />
+          <Route path="/join" element={<AffiliateRegistration />} />
+          <Route path="/login" element={<AffiliateLogin />} />
+          <Route path="/forgot-password" element={<AffiliateForgotPassword />} />
+          <Route path="/reset-password" element={<AffiliateResetPassword />} />
+          <Route path="/dashboard" element={<AffiliateDashboard />} />
 
           {/* ADMIN PAGE */}
           <Route
@@ -1592,6 +1240,8 @@ export default function App() {
   const isAccountPage = [
     '/join',
     '/login',
+    '/forgot-password',
+    '/reset-password',
     '/dashboard',
     '/admin'
   ].includes(location.pathname)
