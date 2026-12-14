@@ -1,3 +1,4 @@
+CSS
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
@@ -349,6 +350,57 @@ img {
 @keyframes heroZoom {
   from { transform: scale(1); }
   to { transform: scale(1.09); }
+}
+
+/* MARQUEE - CONTINUOUS SINGLE LINE */
+
+.marquee {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  position: relative;
+  padding: 19px 0;
+  background: #fff;
+  color: var(--navy);
+  white-space: nowrap;
+  isolation: isolate;
+}
+
+.marquee-track {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  width: max-content;
+  min-width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.marquee-track span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 28px;
+  width: max-content;
+  padding: 0 28px 0 0;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  line-height: 1.3;
+}
+
+.marquee-track b {
+  display: inline-block;
+  flex: 0 0 auto;
+  color: var(--orange);
+  font-size: 18px;
+  line-height: 1;
 }
 
 /* TRUST STRIP */
@@ -865,6 +917,30 @@ img {
   line-height: 1.7;
 }
 
+/* TERMS NOTICE */
+
+.terms-disclaimer {
+  display: flex;
+  gap: 16px;
+  margin-top: 40px;
+  padding: 25px;
+  background: #fff5ef;
+  border-left: 3px solid var(--orange);
+  color: var(--navy);
+}
+
+.terms-disclaimer svg {
+  flex-shrink: 0;
+  color: var(--orange);
+}
+
+.terms-disclaimer p {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
 /* PLACEHOLDER */
 
 .placeholder-page {
@@ -966,6 +1042,18 @@ img {
   color: rgba(255,255,255,.45);
   font-size: 10px;
   letter-spacing: .5px;
+}
+
+.developer-credit {
+  color: rgba(255,255,255,.72);
+  font-size: 11px;
+  letter-spacing: .5px;
+}
+
+.developer-credit strong {
+  color: var(--orange);
+  font-weight: 800;
+  margin-left: 4px;
 }
 
 /* PAGE TRANSITIONS AND MOTION */
@@ -1096,6 +1184,30 @@ main {
   .hero-caption {
     bottom: 17px;
     font-size: 8px;
+  }
+
+  /* MOBILE MARQUEE FIX */
+
+  .marquee {
+    width: 100%;
+    overflow: hidden;
+    padding: 16px 0;
+  }
+
+  .marquee-track {
+    display: flex;
+    flex-wrap: nowrap;
+    width: max-content;
+    min-width: max-content;
+  }
+
+  .marquee-track span {
+    flex: 0 0 auto;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 1.3;
   }
 
   .trust-strip {
