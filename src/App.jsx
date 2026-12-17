@@ -709,22 +709,43 @@ function AnnouncementBar() {
 }
 
 /* =====================================================
-   HEADER
+   HEADER WITH OUR WORK NAVIGATION
 ===================================================== */
 
 function Header() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
   const { settings } = useSiteSettings()
 
   const links = [
     ['Home', '/'],
     ['How It Works', '/how-it-works', settings.showServices],
+    ['Our Work', '/#our-work', settings.showOurWork !== false],
     ['Resources', '/resources', settings.showResources],
     ['About IGA', '/about', settings.showAbout],
     ['Terms & Payouts', '/terms-payouts'],
     ['Contact', '/contact', settings.showContact]
   ].filter(item => item.length === 2 || item[2] !== false)
+
+  function handleNavigation(event, path) {
+    setOpen(false)
+
+    if (path !== '/#our-work') return
+
+    event.preventDefault()
+
+    if (location.pathname === '/') {
+      document.getElementById('our-work')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      })
+
+      return
+    }
+
+    navigate('/#our-work')
+  }
 
   return (
     <motion.header
@@ -756,8 +777,12 @@ function Header() {
             >
               <Link
                 to={path}
-                onClick={() => setOpen(false)}
-                className={location.pathname === path ? 'active' : ''}
+                onClick={event => handleNavigation(event, path)}
+                className={
+                  path === '/#our-work'
+                    ? ''
+                    : location.pathname === path ? 'active' : ''
+                }
               >
                 {label}
               </Link>
@@ -902,6 +927,9 @@ function Footer() {
           <h4>EXPLORE</h4>
           <Link to="/">Home</Link>
           {settings.showServices && <Link to="/how-it-works">How It Works</Link>}
+          {settings.showOurWork !== false && (
+            <Link to="/#our-work">Our Work</Link>
+          )}
           {settings.showResources && <Link to="/resources">Resources</Link>}
           {settings.showAbout && <Link to="/about">About IGA</Link>}
           <Link to="/terms-payouts">Terms & Payouts</Link>
@@ -1059,6 +1087,7 @@ function FeatureCard({ icon: Icon, title, text, number }) {
 function OurWork() {
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
+  const location = useLocation()
 
   useEffect(() => {
     let active = true
@@ -1117,6 +1146,25 @@ function OurWork() {
       supabase.removeChannel(channel)
     }
   }, [])
+
+  // Scroll to OUR WORK after navigating from another page.
+  // This waits until the published projects have finished loading.
+  useEffect(() => {
+    if (
+      location.hash === '#our-work' &&
+      !loading &&
+      projects.length > 0
+    ) {
+      const timer = setTimeout(() => {
+        document.getElementById('our-work')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        })
+      }, 150)
+
+      return () => clearTimeout(timer)
+    }
+  }, [location.hash, loading, projects.length])
 
   if (loading || projects.length === 0) {
     return null
@@ -1514,7 +1562,6 @@ function Home() {
         </div>
       </section>
 
-      {/* OUR WORK GALLERY */}
       {settings.showOurWork !== false && <OurWork />}
 
       <section className="cta-section">
