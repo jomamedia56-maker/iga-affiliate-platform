@@ -94,6 +94,13 @@ const DEFAULTS = {
   servicesTitle: 'Our Programme',
   servicesDescription: 'Discover the opportunities available through the IGASHIP AFFILIATE programme.',
 
+  showAbout: true,
+  showServices: true,
+  showResources: true,
+  showContact: true,
+  showSocials: true,
+  showOurWork: true,
+
   contactEmail: '',
   contactEmail2: '',
   contactPhone: '',
@@ -115,12 +122,6 @@ const DEFAULTS = {
   linkedin: '',
   youtube: '',
   x: '',
-
-  showAbout: true,
-  showServices: true,
-  showResources: true,
-  showContact: true,
-  showSocials: true,
 
   footerDescription: 'The affiliate platform of IGA Shipbuilding and Repair Yard Limited.',
   footerCopyright: 'IGA Shipbuilding and Repair Yard Limited. All rights reserved.',
@@ -1052,6 +1053,207 @@ function FeatureCard({ icon: Icon, title, text, number }) {
 }
 
 /* =====================================================
+   OUR WORK GALLERY
+===================================================== */
+
+function OurWork() {
+  const [projects, setProjects] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadProjects() {
+      const { data, error } = await supabase
+        .from('our_work_projects')
+        .select(`
+          id,
+          title,
+          description,
+          category,
+          image_url,
+          video_url,
+          created_at,
+          sort_order
+        `)
+        .eq('is_published', true)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false })
+
+      if (!active) return
+
+      if (error) {
+        console.error('Unable to load projects:', error)
+      } else {
+        setProjects(data || [])
+      }
+
+      setLoading(false)
+    }
+
+    loadProjects()
+
+    const channel = supabase
+      .channel('igaship-public-our-work')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'our_work_projects'
+        },
+        () => {
+          loadProjects()
+        }
+      )
+      .subscribe(status => {
+        if (status === 'CHANNEL_ERROR') {
+          console.error('Our Work live updates could not connect.')
+        }
+      })
+
+    return () => {
+      active = false
+      supabase.removeChannel(channel)
+    }
+  }, [])
+
+  if (loading || projects.length === 0) {
+    return null
+  }
+
+  return (
+    <section className="section section-white" id="our-work">
+      <div className="page-container">
+        <SectionHeading
+          label="OUR WORK"
+          title="Projects and"
+          accent="experience."
+          description="Explore selected projects and activities from IGA Shipbuilding and Repair Yard Limited."
+        />
+
+        <div className="iga-work-grid">
+          {projects.map((project, index) => (
+            <Reveal key={project.id} delay={index * 0.08}>
+              <motion.article
+                className="iga-work-card"
+                whileHover={{ y: -8 }}
+                transition={spring}
+              >
+                {project.video_url ? (
+                  <video
+                    src={project.video_url}
+                    poster={project.image_url || undefined}
+                    controls
+                    playsInline
+                    preload="metadata"
+                  />
+                ) : project.image_url ? (
+                  <img
+                    src={project.image_url}
+                    alt={project.title}
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="iga-work-placeholder">
+                    <Ship size={42} />
+                  </div>
+                )}
+
+                <div className="iga-work-info">
+                  <span>{project.category || 'IGA PROJECT'}</span>
+                  <h3>{project.title}</h3>
+
+                  {project.description && (
+                    <p>{project.description}</p>
+                  )}
+                </div>
+              </motion.article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      <style>{`
+        .iga-work-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 22px;
+        }
+
+        .iga-work-card {
+          overflow: hidden;
+          background: #fff;
+          border: 1px solid #E5EAF1;
+          border-radius: 15px;
+          box-shadow: 0 8px 25px rgba(6,21,45,.05);
+          height: 100%;
+        }
+
+        .iga-work-card > img,
+        .iga-work-card > video,
+        .iga-work-placeholder {
+          width: 100%;
+          height: 230px;
+          display: block;
+          object-fit: cover;
+          background: #06152D;
+        }
+
+        .iga-work-placeholder {
+          display: grid;
+          place-items: center;
+          color: #D9A16F;
+        }
+
+        .iga-work-info {
+          padding: 20px;
+        }
+
+        .iga-work-info > span {
+          color: #F36A2B;
+          font-size: 10px;
+          font-weight: 900;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+        }
+
+        .iga-work-info h3 {
+          color: #0B203B;
+          font-size: 18px;
+          margin: 10px 0;
+        }
+
+        .iga-work-info p {
+          color: #64748B;
+          font-size: 13px;
+          line-height: 1.8;
+          margin: 0;
+        }
+
+        @media(max-width: 850px) {
+          .iga-work-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+
+        @media(max-width: 560px) {
+          .iga-work-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .iga-work-card > img,
+          .iga-work-card > video,
+          .iga-work-placeholder {
+            height: 220px;
+          }
+        }
+      `}</style>
+    </section>
+  )
+}
+
+/* =====================================================
    HOMEPAGE
 ===================================================== */
 
@@ -1311,6 +1513,9 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {/* OUR WORK GALLERY */}
+      {settings.showOurWork !== false && <OurWork />}
 
       <section className="cta-section">
         <div className="page-container cta-content">
