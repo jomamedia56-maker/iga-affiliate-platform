@@ -1,12 +1,14 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
+import AdminOurWork from './AdminOurWork.jsx'
+
 import {
   Save, Settings, Palette, Globe, Type,
   Mail, Share2, Search, Wrench, Layout,
   Building2, Megaphone, RotateCcw, MapPin,
   Phone, Clock, Menu, X, CheckCircle2,
-  AlertCircle, MessageCircle
+  AlertCircle, MessageCircle, Image as ImageIcon
 } from 'lucide-react'
 
 const DEFAULTS = {
@@ -241,11 +243,17 @@ function Field({ name, label, value, update }) {
   let inputType = 'text'
 
   if (name.toLowerCase().includes('email')) inputType = 'email'
-  if (name.toLowerCase().includes('phone') ||
-      name === 'contactWhatsApp') inputType = 'tel'
-  if (name.toLowerCase().includes('url') ||
-      name.toLowerCase().includes('link') ||
-      name === 'websiteUrl') inputType = 'url'
+
+  if (
+    name.toLowerCase().includes('phone') ||
+    name === 'contactWhatsApp'
+  ) inputType = 'tel'
+
+  if (
+    name.toLowerCase().includes('url') ||
+    name.toLowerCase().includes('link') ||
+    name === 'websiteUrl'
+  ) inputType = 'url'
 
   return (
     <label className="iga-setting-field">
@@ -262,9 +270,11 @@ function Field({ name, label, value, update }) {
         <div className="iga-color-field">
           <input
             type="color"
-            value={/^#[0-9A-Fa-f]{6}$/.test(value || '')
-              ? value
-              : '#0B203B'}
+            value={
+              /^#[0-9A-Fa-f]{6}$/.test(value || '')
+                ? value
+                : '#0B203B'
+            }
             onChange={e => update(name, e.target.value)}
           />
           <input
@@ -314,6 +324,7 @@ export default function AdminWebsiteSettings() {
             ...DEFAULTS,
             ...(data.site_content || {})
           })
+
           setMaintenance(Boolean(data.maintenance_enabled))
         }
       } catch (err) {
@@ -355,6 +366,10 @@ export default function AdminWebsiteSettings() {
 
       if (authError) throw authError
 
+      if (!auth?.user) {
+        throw new Error('Your administrator session has expired. Please sign in again.')
+      }
+
       const { error: saveError } = await supabase
         .from('site_settings')
         .upsert({
@@ -363,7 +378,7 @@ export default function AdminWebsiteSettings() {
           maintenance_enabled: maintenance,
           maintenance_title: settings.maintenanceTitle,
           maintenance_message: settings.maintenanceMessage,
-          updated_by: auth?.user?.id || null,
+          updated_by: auth.user.id,
           updated_at: new Date().toISOString()
         }, {
           onConflict: 'id'
@@ -393,6 +408,7 @@ export default function AdminWebsiteSettings() {
   }
 
   const activeGroup = GROUPS.find(x => x.id === active)
+  const ActiveIcon = activeGroup?.icon
 
   if (loading) {
     return (
@@ -808,7 +824,9 @@ export default function AdminWebsiteSettings() {
           <div className="iga-settings-eyebrow">
             IGASHIP AFFILIATE
           </div>
+
           <h2>Website Control Centre</h2>
+
           <p>
             Manage your website, branding, contact information
             and public content from one place.
@@ -871,6 +889,19 @@ export default function AdminWebsiteSettings() {
 
             <button
               type="button"
+              className={active === 'our-work' ? 'active' : ''}
+              onClick={() => {
+                setActive('our-work')
+                setMobileNav(false)
+                setNotice('')
+              }}
+            >
+              <ImageIcon size={16} />
+              Our Work
+            </button>
+
+            <button
+              type="button"
               className={active === 'maintenance' ? 'active' : ''}
               onClick={() => {
                 setActive('maintenance')
@@ -885,10 +916,16 @@ export default function AdminWebsiteSettings() {
         </aside>
 
         <main className="iga-settings-content">
-          {active === 'maintenance' ? (
+
+          {active === 'our-work' ? (
+            <AdminOurWork />
+
+          ) : active === 'maintenance' ? (
+
             <section className="iga-settings-card">
               <div className="iga-settings-heading">
                 <Wrench size={23} color="#F36A2B" />
+
                 <div>
                   <h2>Maintenance Mode</h2>
                   <p>
@@ -931,12 +968,14 @@ export default function AdminWebsiteSettings() {
                   value={settings.maintenanceTitle}
                   update={update}
                 />
+
                 <Field
                   name="maintenanceMessage"
                   label="Maintenance message"
                   value={settings.maintenanceMessage}
                   update={update}
                 />
+
                 <Field
                   name="maintenanceContact"
                   label="Maintenance contact information"
@@ -957,16 +996,19 @@ export default function AdminWebsiteSettings() {
                 should remain available.
               </p>
             </section>
+
           ) : (
+
             <section className="iga-settings-card">
               <div className="iga-settings-heading">
-                {activeGroup && (
-                  <activeGroup.icon
+                {ActiveIcon && (
+                  <ActiveIcon
                     color="#F36A2B"
                     size={23}
                     style={{ flexShrink: 0 }}
                   />
                 )}
+
                 <div>
                   <h2>{activeGroup?.title}</h2>
                   <p>{activeGroup?.description}</p>
@@ -1030,14 +1072,17 @@ export default function AdminWebsiteSettings() {
                     [MapPin, settings.contactAddress],
                     [Clock, settings.contactOfficeHours]
                   ].filter(([, value]) => value).map(([Icon, value], i) => (
-                    <div key={i} style={{
-                      display: 'flex',
-                      gap: 9,
-                      alignItems: 'flex-start',
-                      padding: '8px 0',
-                      fontSize: 11,
-                      overflowWrap: 'anywhere'
-                    }}>
+                    <div
+                      key={i}
+                      style={{
+                        display: 'flex',
+                        gap: 9,
+                        alignItems: 'flex-start',
+                        padding: '8px 0',
+                        fontSize: 11,
+                        overflowWrap: 'anywhere'
+                      }}
+                    >
                       <Icon size={15} color="#F36A2B" />
                       <span>{value}</span>
                     </div>
@@ -1072,14 +1117,17 @@ export default function AdminWebsiteSettings() {
                     ['showContact', 'Show contact section'],
                     ['showSocials', 'Show social media links']
                   ].map(([key, label]) => (
-                    <label key={key} style={{
-                      display: 'flex',
-                      gap: 10,
-                      alignItems: 'center',
-                      marginTop: 14,
-                      fontSize: 12,
-                      fontWeight: 750
-                    }}>
+                    <label
+                      key={key}
+                      style={{
+                        display: 'flex',
+                        gap: 10,
+                        alignItems: 'center',
+                        marginTop: 14,
+                        fontSize: 12,
+                        fontWeight: 750
+                      }}
+                    >
                       <input
                         type="checkbox"
                         checked={Boolean(settings[key])}
